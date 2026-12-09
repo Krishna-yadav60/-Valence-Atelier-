@@ -1,0 +1,73 @@
+# Dependencies & build output
+node_modules/
+.next/
+out/
+tsconfig.tsbuildinfo
+*.tsbuildinfo
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Environment variables, API keys & secret configs (ALL variants except .env.example)
+.env
+.env.*
+*.env
+!.env.example
+
+# Databases, WAL journals & exported backups
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+valence-backup-*.json
+*backup*.json
+backups/
+exports/
+
+# Private keys, certificates, credentials & secret stores
+.secrets/
+secrets/
+private/
+confidential/
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.csr
+*.der
+*.cer
+*.jks
+*.keystore
+*.kdbx
+*.secret
+*.secrets
+*credentials*.json
+*service-account*.json
+*client_secret*.json
+*firebase-adminsdk*.json
+
+# Important private documents & client/lead data exports
+documents/
+docs/private/
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.csv
+
+# Test artifacts, browser traces & coverage (may capture cookies or form inputs)
+test-results/
+playwright-report/
+blob-report/
+coverage/

@@ -1,0 +1,43 @@
+{
+  "name": "valence-atelier-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Global Digital Agency & Automated Client Acquisition Platform",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "test:e2e": "playwright test",
+    "seed": "tsx src/lib/db/seed-cli.ts"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "gsap": "^3.12.7",
+    "jose": "^6.0.10",
+    "lenis": "^1.2.3",
+    "lucide-react": "^0.487.0",
+    "next": "^15.3.0",
+    "pg": "^8.14.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "recharts": "^2.15.2",
+    "three": "^0.175.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^22.14.0",
+    "@types/pg": "^8.11.11",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/three": "^0.175.0",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary: #090907;
+  --bg-deep: #141410;
+  --color-earth: #6C5636;
+  --color-sage: #899D73;
+  --color-cream: #E9E5DC;
+  --color-ash: #85847D;
+  --font-syne: "Syne", "Segoe UI", system-ui, sans-serif;
+  --font-cormorant: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-jakarta: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, monospace;
+}
+
+html {
+  background-color: #090907;
+  color: #E9E5DC;
+  scroll-behavior: auto;
+}
+
+body {
+  background-color: #090907;
+  color: #E9E5DC;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: #899D73;
+  color: #090907;
+}
+
+/* Subtle architectural grain texture without heavy CPU cost */
+.studio-grain {
+  background-image: radial-gradient(rgba(233, 229, 220, 0.045) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+.studio-spotlight {
+  background:
+    radial-gradient(ellipse 68% 55% at 72% 28%, rgba(137, 157, 115, 0.11), transparent 65%),
+    radial-gradient(ellipse 55% 48% at 24% 72%, rgba(108, 86, 54, 0.16), transparent 65%),
+    linear-gradient(180deg, #090907 0%, #10100D 52%, #090907 100%);
+}
+
+.editorial-rule {
+  border-color: rgba(233, 229, 220, 0.14);
+}
+
+.editorial-rule-dark {
+  border-color: rgba(9, 9, 7, 0.15);
+}
+
+/* Custom subtle scrollbars for admin & horizontal bands */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #090907;
+}
+::-webkit-scrollbar-thumb {
+  background: #2B2A24;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #6C5636;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
