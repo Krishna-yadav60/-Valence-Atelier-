@@ -46,11 +46,11 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Valence Atelier — Global Digital Engineering & Creative Studio",
+    default: "Valence Atelier — Website & App Studio, India",
     template: "%s | Valence Atelier",
   },
   description:
-    "Bespoke websites, SaaS platforms, mobile applications, and AI automation built around your business. Serving ambitious organizations across the US, UK, Canada, Europe, UAE, Singapore, and Australia.",
+    "Bespoke websites, e-commerce, mobile applications, and AI automation built around your business. India-based studio working with clients remotely; websites from ₹25,000."
   keywords: [
     "custom website development",
     "bespoke digital agency",
@@ -66,13 +66,13 @@ export const metadata: Metadata = {
     siteName: "Valence Atelier",
     title: "Valence Atelier — Digital Experiences Built Around Your Business",
     description:
-      "Your vision. Our creativity. Technology built around your business. Custom websites, web & mobile applications, SaaS, and automation worldwide from India (INR base, 195 markets).",
+      "Your vision. Our creativity. Technology built around your business. Custom websites, web & mobile applications, SaaS, and automation from our India-based studio."
     images: [
       {
         url: "/og-valence-atelier.png",
         width: 1200,
         height: 630,
-        alt: "Valence Atelier — Global Digital Product Studio",
+        alt: "Valence Atelier — Website & App Studio, India",
       },
     ],
   },
@@ -105,13 +105,13 @@ export default function RootLayout({
     "@type": "ProfessionalService",
     name: "Valence Atelier",
     description:
-      "Global digital engineering studio creating custom websites, e-commerce platforms, SaaS applications, mobile apps, and AI business automation.",
+      "India-based studio creating custom websites, e-commerce platforms, SaaS applications, mobile apps, and AI business automation, working with clients remotely.",
     url: siteUrl,
     email: STUDIO_CONTACT.email,
     telephone: STUDIO_CONTACT.phone,
     sameAs: [STUDIO_CONTACT.instagram],
-    areaServed: "Worldwide (195 Markets)",
-    priceRange: "INR (Base Currency) / Multi-currency international invoicing",
+    areaServed: "India (remote collaboration available)",
+    priceRange: "₹25,000–₹3,00,000 (indicative, scoped per project)",
     serviceType: [
       "Website Development",
       "E-commerce Development",

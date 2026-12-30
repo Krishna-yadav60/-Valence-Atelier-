@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { CookiePreferencesTrigger } from "@/components/legal/CookieConsent";
 import { BrandMark } from "@/components/ui/BrandMark";
-import { STUDIO_CONTACT, formatTelHref } from "@/lib/constants/contact";
-import { GLOBAL_MARKETS } from "@/lib/constants/markets";
+import {
+  STUDIO_CONTACT,
+  formatPhoneDisplay,
+  formatTelHref,
+  formatWhatsAppHref,
+} from "@/lib/constants/contact";
 
 export function SiteFooter() {
   const email = STUDIO_CONTACT.email;
@@ -25,7 +29,7 @@ export function SiteFooter() {
                   Valence Atelier
                 </span>
                 <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-sage">
-                  Worldwide Studio
+                  India-Based Studio
                 </span>
               </div>
             </Link>
@@ -37,8 +41,8 @@ export function SiteFooter() {
             </h2>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-ash">
               Bespoke websites, web & mobile applications, SaaS platforms, and intelligent
-              automation crafted without predefined templates for ambitious organizations
-              worldwide.
+              automation crafted without predefined templates. India-based studio, working
+              with clients remotely.
             </p>
             <div className="mt-6 flex flex-wrap gap-3 font-mono text-xs">
               <a
@@ -51,11 +55,11 @@ export function SiteFooter() {
                 href={formatTelHref(phone)}
                 className="inline-flex min-h-[40px] items-center border border-earth/50 px-4 py-2 text-cream transition-colors hover:border-sage hover:text-sage"
               >
-                {phone}
+                {formatPhoneDisplay(phone)}
               </a>
               {whatsapp && (
                 <a
-                  href={`https://wa.me/${whatsapp.replace(/[^0-9]/g, "")}`}
+                  href={formatWhatsAppHref(whatsapp)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-[40px] items-center border border-sage/40 px-4 py-2 text-sage transition-colors hover:bg-sage hover:text-charcoal"
@@ -107,22 +111,12 @@ export function SiteFooter() {
                     Book a Free Consultation
                   </Link>
                 </li>
-                <li>
-                  <Link href="/checkout" className="hover:text-sage">
-                    Milestone Checkout
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/admin" className="hover:text-sage">
-                    Lead Intelligence Admin
-                  </Link>
-                </li>
               </ul>
             </div>
 
             <div>
               <h3 className="font-mono text-xs uppercase tracking-[0.18em] text-ash">
-                Global Specialties
+                Specialties
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm text-cream/85">
                 <li>
@@ -145,38 +139,23 @@ export function SiteFooter() {
                     Mobile Apps (iOS & Android)
                   </Link>
                 </li>
-                <li>
-                  <Link href="/services/us-businesses" className="hover:text-sage">
-                    US Enterprise Solutions
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/services/uk-businesses" className="hover:text-sage">
-                    UK Digital Engineering
-                  </Link>
-                </li>
               </ul>
             </div>
 
             <div>
               <h3 className="font-mono text-xs uppercase tracking-[0.18em] text-ash">
-                Markets &amp; Currencies
+                Studio &amp; Pricing
               </h3>
-              <ul className="mt-4 space-y-1.5 font-mono text-xs text-cream/75">
-                <li className="flex justify-between border-b border-sage/30 pb-1 font-semibold text-cream">
-                  <span>🇮🇳 India (Base)</span>
-                  <span className="text-sage">INR ₹</span>
+              <ul className="mt-4 space-y-2.5 text-sm text-cream/85">
+                <li>Based in India</li>
+                <li>Working with clients remotely</li>
+                <li>Quotes in INR (₹), scoped per project</li>
+                <li>
+                  <a href={formatTelHref(phone)} className="hover:text-sage">
+                    {formatPhoneDisplay(phone)}
+                  </a>
                 </li>
-                {GLOBAL_MARKETS.slice(0, 6).map((m) => (
-                  <li key={m.code} className="flex justify-between border-b border-cream/5 pb-1">
-                    <span>{m.name}</span>
-                    <span className="text-sage">{m.currency}</span>
-                  </li>
-                ))}
               </ul>
-              <p className="mt-2 font-mono text-[10px] text-ash">
-                195 UN markets supported · INR base quoting
-              </p>
             </div>
           </div>
         </div>
@@ -185,7 +164,7 @@ export function SiteFooter() {
           <div className="space-y-1">
             <p>© {new Date().getUTCFullYear()} Valence Atelier. Custom Digital Engineering.</p>
             <p className="text-[11px] text-ash/80">
-              Headquartered in India (INR ₹ Base) · Serving 195 Countries Worldwide
+              Valence Atelier, India · Working with clients remotely
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-5">

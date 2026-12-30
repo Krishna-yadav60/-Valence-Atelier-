@@ -102,8 +102,8 @@ export function CookieConsent() {
               <Shield className="h-3.5 w-3.5" /> Privacy & Cookie Preferences
             </p>
             <p className="text-xs leading-relaxed text-cream/85 sm:text-sm">
-              We use essential cookies to keep inquiry, currency preference, and checkout
-              sessions secure. Optional analytics (Google Analytics 4) only activate after
+              We use essential cookies to keep enquiry forms and currency preference
+              working securely. Optional analytics (Google Analytics 4) only activate after
               your explicit consent. Read our{" "}
               <Link
                 href="/privacy-policy"

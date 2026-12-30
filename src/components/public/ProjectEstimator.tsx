@@ -9,46 +9,47 @@ import { DEFAULT_CURRENCY, formatInr } from "@/lib/constants/currency-config";
 import { formatCurrencyAmount, roundCurrencyAmount } from "@/lib/engines/fx";
 
 // Permanent base prices stored in INR (₹)
+// Local Indian small-business friendly ranges (indicative, scoped per project)
 const CATEGORIES = [
-  { id: "Website Development", baseInrMin: 120000, baseInrMax: 350000, weeks: 4 },
-  { id: "E-commerce Development", baseInrMin: 220000, baseInrMax: 650000, weeks: 7 },
-  { id: "Web Application Development", baseInrMin: 320000, baseInrMax: 950000, weeks: 9 },
-  { id: "Mobile Application Development", baseInrMin: 420000, baseInrMax: 1200000, weeks: 12 },
-  { id: "SaaS Development", baseInrMin: 500000, baseInrMax: 1600000, weeks: 14 },
-  { id: "Business Automation", baseInrMin: 180000, baseInrMax: 580000, weeks: 6 },
+  { id: "Website Development", baseInrMin: 25000, baseInrMax: 60000, weeks: 3 },
+  { id: "E-commerce Development", baseInrMin: 45000, baseInrMax: 110000, weeks: 5 },
+  { id: "Web Application Development", baseInrMin: 75000, baseInrMax: 180000, weeks: 7 },
+  { id: "Mobile Application Development", baseInrMin: 95000, baseInrMax: 240000, weeks: 9 },
+  { id: "SaaS Development", baseInrMin: 120000, baseInrMax: 300000, weeks: 11 },
+  { id: "Business Automation", baseInrMin: 35000, baseInrMax: 95000, weeks: 4 },
 ];
 
 const FEATURE_OPTIONS = [
-  { id: "3d-motion", label: "Interactive 3D & GSAP Choreography", costInr: 65000, weeks: 1.5 },
-  { id: "multi-currency", label: "Multi-Currency & International Tax", costInr: 50000, weeks: 1 },
-  { id: "auth-rbac", label: "User Accounts & Role Permissions", costInr: 60000, weeks: 1.5 },
-  { id: "ai-workflows", label: "AI Copilot / LLM Integration", costInr: 90000, weeks: 2 },
-  { id: "admin-portal", label: "Custom Admin & Analytics Portal", costInr: 75000, weeks: 2 },
-  { id: "crm-sync", label: "CRM / ERP / Payment Webhooks", costInr: 45000, weeks: 1 },
+  { id: "3d-motion", label: "Interactive 3D & GSAP Choreography", costInr: 12000, weeks: 1 },
+  { id: "multi-currency", label: "Payments & Multi-Currency Support", costInr: 8000, weeks: 0.5 },
+  { id: "auth-rbac", label: "User Accounts & Role Permissions", costInr: 10000, weeks: 1 },
+  { id: "ai-workflows", label: "AI Copilot / LLM Integration", costInr: 18000, weeks: 1 },
+  { id: "admin-portal", label: "Custom Admin & Analytics Portal", costInr: 15000, weeks: 1 },
+  { id: "crm-sync", label: "CRM / WhatsApp / Payment Integrations", costInr: 8000, weeks: 0.5 },
 ];
 
 const PAGE_SCALES = [
   { label: "1–5 Core Views", multiplier: 1 },
-  { label: "6–15 Structured Views", multiplier: 1.25 },
-  { label: "16–30 Application Screens", multiplier: 1.55 },
-  { label: "30+ Multi-Role Modules", multiplier: 1.9 },
+  { label: "6–15 Structured Views", multiplier: 1.2 },
+  { label: "16–30 Application Screens", multiplier: 1.45 },
+  { label: "30+ Multi-Role Modules", multiplier: 1.75 },
 ];
 
 const DESIGN_LEVELS = [
   { label: "Editorial Standard", multiplier: 1 },
-  { label: "Bespoke Interactive", multiplier: 1.22 },
-  { label: "Flagship 3D / WebGL", multiplier: 1.45 },
+  { label: "Bespoke Interactive", multiplier: 1.15 },
+  { label: "Flagship 3D / WebGL", multiplier: 1.3 },
 ];
 
 const INTEGRATION_TIERS = [
   { label: "Standalone (0)", costInr: 0 },
-  { label: "Connected (1–2 APIs)", costInr: 40000 },
-  { label: "Orchestrated (3+ APIs)", costInr: 95000 },
+  { label: "Connected (1–2 APIs)", costInr: 7000 },
+  { label: "Orchestrated (3+ APIs)", costInr: 18000 },
 ];
 
 const TIMELINES = [
   { label: "Standard Cadence", multiplier: 1, weekFactor: 1 },
-  { label: "Accelerated Sprint", multiplier: 1.2, weekFactor: 0.75 },
+  { label: "Accelerated Sprint", multiplier: 1.15, weekFactor: 0.75 },
   { label: "Phased / Flexible", multiplier: 0.95, weekFactor: 1.25 },
 ];
 
@@ -56,10 +57,10 @@ export function ProjectEstimator() {
   const { currencyCode, setCurrencyCodeOnly, resetToInr, fx } = useLocaleCurrency();
 
   const [categoryIdx, setCategoryIdx] = useState(0);
-  const [selectedFeatures, setSelectedFeatures] = useState<string[]>(["3d-motion"]);
-  const [pageIdx, setPageIdx] = useState(1);
-  const [designIdx, setDesignIdx] = useState(1);
-  const [integrationIdx, setIntegrationIdx] = useState(1);
+  const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
+  const [pageIdx, setPageIdx] = useState(0);
+  const [designIdx, setDesignIdx] = useState(0);
+  const [integrationIdx, setIntegrationIdx] = useState(0);
   const [timelineIdx, setTimelineIdx] = useState(0);
 
   const estimate = useMemo(() => {
@@ -177,7 +178,7 @@ export function ProjectEstimator() {
             </button>
           ))}
           <select
-            aria-label="All Sovereign Currencies"
+            aria-label="All currencies"
             value={currencyCode}
             onChange={(e) => setCurrencyCodeOnly(e.target.value)}
             className="min-h-[34px] w-full max-w-full border border-cream/20 bg-charcoal px-2.5 py-1 font-mono text-xs text-cream focus:border-sage focus:outline-none sm:w-auto"

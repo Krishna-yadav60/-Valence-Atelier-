@@ -19,7 +19,7 @@ export const PAYMENT_PACKAGES: PaymentPackage[] = [
     description:
       "Deep inspection of performance bottlenecks, security headers, mobile layout defects, and technical SEO barriers with an actionable engineering blueprint.",
     deliverableSummary: "PDF + interactive prioritized audit report within 5 business days.",
-    baseAmountInr: 25000,
+    baseAmountInr: 4999,
     estimatedTurnaround: "5 business days",
     supportedGateways: ["razorpay", "stripe"],
   },
@@ -31,20 +31,20 @@ export const PAYMENT_PACKAGES: PaymentPackage[] = [
     description:
       "Information architecture, high-contrast design system tokens, user flow specifications, and clickable responsive wireframes tailored around your objectives.",
     deliverableSummary: "Design system specification + responsive prototype + technical architecture map.",
-    baseAmountInr: 45000,
+    baseAmountInr: 14999,
     estimatedTurnaround: "2 weeks",
     supportedGateways: ["razorpay", "stripe"],
   },
   {
     id: "pkg-website-deposit",
     slug: "bespoke-website-deposit",
-    name: "Bespoke Website Kickoff & Milestone 1 Deposit",
+    name: "Bespoke Website Kickoff Milestone",
     category: "Website Development",
     description:
       "Initial engineering milestone booking custom architecture, interactive motion prototyping, and staging environment setup for a bespoke website.",
     deliverableSummary: "Sprint 1 architecture, design lock, and live staging deployment.",
-    baseAmountInr: 125000,
-    estimatedTurnaround: "3–4 weeks Sprint 1",
+    baseAmountInr: 9999,
+    estimatedTurnaround: "2–3 weeks",
     supportedGateways: ["razorpay", "stripe"],
   },
   {
@@ -55,8 +55,8 @@ export const PAYMENT_PACKAGES: PaymentPackage[] = [
     description:
       "Database schema design, authenticated RBAC core, API endpoints, and foundational product interface sprint for web applications and SaaS platforms.",
     deliverableSummary: "Production repository setup, schema migration, auth & core module milestone.",
-    baseAmountInr: 250000,
-    estimatedTurnaround: "4–6 weeks Sprint 1",
+    baseAmountInr: 29999,
+    estimatedTurnaround: "4–6 weeks",
     supportedGateways: ["razorpay", "stripe"],
   },
 ];

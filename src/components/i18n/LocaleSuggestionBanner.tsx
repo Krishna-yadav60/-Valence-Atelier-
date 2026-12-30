@@ -1,14 +1,25 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useLocaleCurrency } from "./LocaleCurrencyContext";
+import { readStoredConsent } from "@/lib/analytics/ga4";
 import { Globe2, X } from "lucide-react";
 
 export function LocaleSuggestionBanner() {
   const { suggestedCountry, country, setCountryAndCurrency, dismissSuggestion } =
     useLocaleCurrency();
 
-  // Never override user selection or force currency change; only show an optional polite suggestion when India isn't matched
-  if (!suggestedCountry || country.alpha2 !== "IN") {
+  // Show at most one banner at a time: wait until the cookie consent choice
+  // has been made before suggesting a display currency.
+  const [consentDecided, setConsentDecided] = useState(false);
+  useEffect(() => {
+    if (readStoredConsent()) setConsentDecided(true);
+    const onConsent = () => setConsentDecided(true);
+    window.addEventListener("va:consent-changed", onConsent);
+    return () => window.removeEventListener("va:consent-changed", onConsent);
+  }, []);
+
+  if (!consentDecided || !suggestedCountry || country.alpha2 !== "IN") {
     return null;
   }
 
@@ -16,7 +27,7 @@ export function LocaleSuggestionBanner() {
     <div
       role="region"
       aria-label="Regional display currency suggestion"
-      className="fixed bottom-4 left-4 z-40 max-w-sm border border-earth/50 bg-charcoal-deep/95 px-4 py-3 text-xs text-cream shadow-2xl backdrop-blur-md"
+      className="fixed bottom-4 left-4 right-4 z-40 max-w-sm border sm:right-auto border-earth/50 bg-charcoal-deep/95 px-4 py-3 text-xs text-cream shadow-2xl backdrop-blur-md"
     >
       <div className="flex items-start gap-3">
         <Globe2 className="mt-0.5 h-4 w-4 shrink-0 text-sage" />

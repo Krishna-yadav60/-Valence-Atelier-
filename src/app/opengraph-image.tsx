@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
 export const alt =
-  "Valence Atelier — Global Digital Product Studio & Custom Software Engineering";
+  "Valence Atelier — Website & App Studio, India";
 export const size = {
   width: 1200,
   height: 630,
@@ -112,7 +112,7 @@ export default function OpenGraphImage() {
               backgroundColor: "rgba(20, 20, 16, 0.8)",
             }}
           >
-            <span>INDIA BASE (INR ₹) · 195 MARKETS</span>
+            <span>INDIA-BASED STUDIO · INR PRICING</span>
           </div>
         </div>
 
@@ -136,7 +136,7 @@ export default function OpenGraphImage() {
               maxWidth: "880px",
             }}
           >
-            Bespoke websites, SaaS platforms, AI systems, and iOS &amp; Android applications engineered in India for global teams.
+            Bespoke websites, SaaS platforms, AI systems, and iOS &amp; Android applications built in India for businesses like yours.
           </div>
         </div>
 

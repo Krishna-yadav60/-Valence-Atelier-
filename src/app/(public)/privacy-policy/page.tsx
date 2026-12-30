@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { STUDIO_CONTACT, formatTelHref } from "@/lib/constants/contact";
+import {
+  STUDIO_CONTACT,
+  formatPhoneDisplay,
+  formatTelHref,
+} from "@/lib/constants/contact";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How Valence Atelier collects, uses, protects, and retains personal data, inquiry submissions, cookies, analytics, and payment records under Indian and international privacy standards.",
+    "How Valence Atelier, India collects, uses, protects, and retains personal data, enquiry submissions, cookies, and analytics."
   alternates: { canonical: "/privacy-policy" },
 };
 
@@ -21,13 +25,16 @@ export default function PrivacyPolicyPage() {
         </h1>
 
         <div className="mt-6 border border-earth/50 bg-charcoal-deep p-4 text-xs leading-relaxed text-cream/85">
-          <strong className="text-earth-light">Review Notice:</strong> This policy is
-          drafted for an India-based digital engineering studio. Before commercial
-          publication, confirm legal entity details{" "}
-          <span className="font-mono text-sage">
-            [To Be Confirmed: Legal Entity Name &amp; Registered Office Address]
-          </span>{" "}
-          with a qualified Indian legal professional.
+          This policy applies to <strong className="text-cream">Valence Atelier, India</strong>.
+          For any privacy question, contact us at{" "}
+          <a href={`mailto:${STUDIO_CONTACT.email}`} className="text-sage underline underline-offset-4">
+            {STUDIO_CONTACT.email}
+          </a>{" "}
+          or{" "}
+          <a href={formatTelHref(STUDIO_CONTACT.phone)} className="text-sage underline underline-offset-4">
+            {formatPhoneDisplay(STUDIO_CONTACT.phone)}
+          </a>
+          .
         </div>
 
         <div className="mt-10 space-y-8 text-sm leading-relaxed text-cream/85">
@@ -38,7 +45,7 @@ export default function PrivacyPolicyPage() {
             <p>
               When you browse Valence Atelier or interact with our website, we may collect
               details you voluntarily submit—including your full name, company or business
-              name, email address, international phone or WhatsApp number, country,
+              name, email address, phone or WhatsApp number, country,
               preferred currency, and project scope description.
             </p>
           </section>
@@ -86,12 +93,11 @@ export default function PrivacyPolicyPage() {
               5. Payment Processing
             </h2>
             <p>
-              Project deposits or milestone payments initiated via our Checkout page are
-              processed through integrated payment gateways (Razorpay or Stripe when
-              configured). Valence Atelier does not store raw credit/debit card numbers,
-              CVVs, or banking PINs on its servers; only verified order codes, INR base
-              amounts, transaction currency, and gateway receipt identifiers are recorded
-              for accounting and invoicing.
+              We do not take card payments on this website. Project payments are agreed
+              in your written proposal and made through the method stated there (for
+              example bank transfer or a payment link we send you). Valence Atelier does
+              not store raw credit/debit card numbers, CVVs, or banking PINs; invoice and
+              payment records are kept for accounting purposes.
             </p>
           </section>
 
@@ -102,8 +108,8 @@ export default function PrivacyPolicyPage() {
             <p>
               Where configured, we use trusted infrastructure providers strictly as needed
               to deliver requested services—including transactional email providers (SMTP /
-              Resend / Brevo), cloud databases (PostgreSQL / SQLite), exchange-rate feeds,
-              and payment processors—subject to confidentiality and security safeguards. We
+              Resend / Brevo), cloud databases (PostgreSQL / SQLite) and exchange-rate feeds
+              —subject to confidentiality and security safeguards. We
               do not sell your personal information.
             </p>
           </section>
@@ -128,9 +134,8 @@ export default function PrivacyPolicyPage() {
               8. Your Rights &amp; Policy Updates
             </h2>
             <p>
-              Under applicable data protection laws—including India&apos;s Digital Personal
-              Data Protection (DPDP) Act and international equivalents (UK/EU GDPR,
-              CCPA)—you may request access, correction, export, or deletion of your
+              Under applicable data protection laws, including India&apos;s Digital
+              Personal Data Protection (DPDP) Act, you may request access, correction, export, or deletion of your
               personal information, or withdraw consent at any time. Material updates to
               this policy will be posted on this page with a revised update date.
             </p>
@@ -153,7 +158,7 @@ export default function PrivacyPolicyPage() {
                 href={formatTelHref(STUDIO_CONTACT.phone)}
                 className="text-sage underline underline-offset-4 hover:text-cream"
               >
-                {STUDIO_CONTACT.phone}
+                {formatPhoneDisplay(STUDIO_CONTACT.phone)}
               </a>
               . Also review our{" "}
               <Link

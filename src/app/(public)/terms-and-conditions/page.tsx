@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { STUDIO_CONTACT, formatTelHref } from "@/lib/constants/contact";
+import {
+  STUDIO_CONTACT,
+  formatPhoneDisplay,
+  formatTelHref,
+} from "@/lib/constants/contact";
 
 export const metadata: Metadata = {
   title: "Terms and Conditions",
@@ -21,13 +25,16 @@ export default function TermsAndConditionsPage() {
         </h1>
 
         <div className="mt-6 border border-earth/50 bg-charcoal-deep p-4 text-xs leading-relaxed text-cream/85">
-          <strong className="text-earth-light">Review Notice:</strong> These Terms &amp;
-          Conditions are drafted for an India-based digital engineering studio. Confirm
-          registered entity details{" "}
-          <span className="font-mono text-sage">
-            [To Be Confirmed: Legal Entity Name, GSTIN (if applicable) &amp; Jurisdiction City]
-          </span>{" "}
-          with a qualified Indian legal professional prior to commercial launch.
+          These terms apply to <strong className="text-cream">Valence Atelier, India</strong>.
+          Questions:{" "}
+          <a href={`mailto:${STUDIO_CONTACT.email}`} className="text-sage underline underline-offset-4">
+            {STUDIO_CONTACT.email}
+          </a>{" "}
+          ·{" "}
+          <a href={formatTelHref(STUDIO_CONTACT.phone)} className="text-sage underline underline-offset-4">
+            {formatPhoneDisplay(STUDIO_CONTACT.phone)}
+          </a>
+          .
         </div>
 
         <div className="mt-10 space-y-8 text-sm leading-relaxed text-cream/85">
@@ -36,8 +43,8 @@ export default function TermsAndConditionsPage() {
               1. Website Usage
             </h2>
             <p>
-              By accessing the Valence Atelier website, interactive architectural estimator,
-              or sandbox checkout portal, you agree to use the platform lawfully without
+              By accessing the Valence Atelier website or using our project estimator and
+              enquiry forms, you agree to use the site lawfully without
               automated scraping, abusive traffic, unauthorized intrusion attempts, or
               retransmission of proprietary materials.
             </p>
@@ -69,17 +76,14 @@ export default function TermsAndConditionsPage() {
 
           <section className="space-y-2 border-b border-cream/10 pb-6">
             <h2 className="font-display text-xl font-bold text-cream">
-              4. Pricing &amp; International Currency Quoting
+              4. Pricing &amp; Currency
             </h2>
             <p>
               Valence Atelier accounts and prices all base packages in{" "}
-              <strong className="text-cream">Indian Rupees (INR ₹)</strong>. For
-              international convenience across 195 countries, indicative conversions may be
-              displayed using live external exchange rates; unless a fixed foreign-currency
-              invoice is expressly agreed in an executed SOW, INR base figures govern final
-              accounting. Applicable Indian GST or international withholding rules are
-              detailed on formal invoices{" "}
-              <span className="font-mono text-sage">[To Be Confirmed: Tax Registration]</span>.
+              <strong className="text-cream">Indian Rupees (INR ₹)</strong>. Estimator
+              ranges are indicative only; your final quote is confirmed in writing after
+              we understand your project scope. Any applicable taxes are shown on the
+              formal invoice.
             </p>
           </section>
 
@@ -88,11 +92,10 @@ export default function TermsAndConditionsPage() {
               5. Payments &amp; Milestones
             </h2>
             <p>
-              Engagements are structured around verifiable engineering milestones (for
-              example: Discovery Sprint, Architecture &amp; Staging Build, Production Launch)
-              processed through authorized payment gateways (Razorpay or Stripe) or bank
-              wire transfer. No live charges are executed from this portal while Sandbox
-              verification mode is active.
+              Engagements are structured around verifiable milestones (for example:
+              design, build, and launch) agreed in your written proposal. We do not take
+              card payments on this website; payments are made through the method stated
+              in your proposal, such as bank transfer or a payment link we send you.
             </p>
           </section>
 
@@ -157,11 +160,7 @@ export default function TermsAndConditionsPage() {
             <p>
               These Terms are governed by the laws of India. Parties agree to attempt good-faith
               written resolution within 15 business days before referring unresolved disputes
-              to competent courts in{" "}
-              <span className="font-mono text-sage">
-                [To Be Confirmed: Mumbai / Bengaluru / Jurisdiction City], India
-              </span>
-              .
+              to the competent courts in India.
             </p>
           </section>
 
@@ -182,7 +181,7 @@ export default function TermsAndConditionsPage() {
                 href={formatTelHref(STUDIO_CONTACT.phone)}
                 className="text-sage underline underline-offset-4 hover:text-cream"
               >
-                {STUDIO_CONTACT.phone}
+                {formatPhoneDisplay(STUDIO_CONTACT.phone)}
               </a>
               . Also review our{" "}
               <Link

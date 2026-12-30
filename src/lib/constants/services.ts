@@ -25,7 +25,7 @@ export const AGENCY_SERVICES: ServiceItem[] = [
     description:
       "Architecturally distinct business websites, editorial landing experiences, and brand platforms crafted around your positioning, audience psychology, and conversion goals.",
     businessBenefits: [
-      "Immediate brand differentiation in crowded international markets",
+      "Immediate brand differentiation in crowded local markets",
       "Sub-second page transitions and Core Web Vitals optimization",
       "Structured international SEO and multi-currency readiness",
     ],
@@ -36,35 +36,35 @@ export const AGENCY_SERVICES: ServiceItem[] = [
       "CMS integration & performance telemetry",
     ],
     complexity: "Focused Sprint (3–5 Weeks)",
-    baseInrMin: 120000,
-    baseInrMax: 350000,
-    baseUsdMin: 4500,
-    baseUsdMax: 14000,
+    baseInrMin: 25000,
+    baseInrMax: 60000,
+    baseUsdMin: 300,
+    baseUsdMax: 750,
   },
   {
     id: "ecommerce-development",
     slug: "ecommerce-development",
     indexNumber: "02",
     title: "E-commerce Development",
-    tagline: "High-converting commerce storefronts built for global checkout.",
+    tagline: "High-converting commerce storefronts built to sell.",
     description:
       "Tailored headless and custom e-commerce systems supporting multi-currency pricing, localized tax rules, inventory sync, and editorial merchandising.",
     businessBenefits: [
       "Higher checkout completion through frictionless UX",
-      "Multi-currency support across USD, GBP, EUR, CAD, AUD, AED, SGD",
+      "UPI, card & payment gateway support",
       "Scalable product architecture without bloated theme overhead",
     ],
     technologies: ["Next.js Commerce", "Shopify Headless", "Stripe", "PostgreSQL", "Edge Caching"],
     deliverables: [
       "Custom storefront & product configurator UI",
-      "Global payment gateway & shipping integration",
+      "Payment gateway & shipping integration",
       "Order management & analytics instrumentation",
     ],
     complexity: "Core Build (6–10 Weeks)",
-    baseInrMin: 220000,
-    baseInrMax: 650000,
-    baseUsdMin: 8000,
-    baseUsdMax: 24000,
+    baseInrMin: 45000,
+    baseInrMax: 110000,
+    baseUsdMin: 550,
+    baseUsdMax: 1300,
   },
   {
     id: "web-application-development",
@@ -86,10 +86,10 @@ export const AGENCY_SERVICES: ServiceItem[] = [
       "Automated test suite & cloud deployment pipeline",
     ],
     complexity: "Core Build (6–10 Weeks)",
-    baseInrMin: 320000,
-    baseInrMax: 950000,
-    baseUsdMin: 12000,
-    baseUsdMax: 38000,
+    baseInrMin: 75000,
+    baseInrMax: 180000,
+    baseUsdMin: 900,
+    baseUsdMax: 2200,
   },
   {
     id: "mobile-app-development",
@@ -111,10 +111,10 @@ export const AGENCY_SERVICES: ServiceItem[] = [
       "Store submission assets & telemetry setup",
     ],
     complexity: "Enterprise Platform (10–18 Weeks)",
-    baseInrMin: 420000,
-    baseInrMax: 1200000,
-    baseUsdMin: 15000,
-    baseUsdMax: 45000,
+    baseInrMin: 95000,
+    baseInrMax: 240000,
+    baseUsdMin: 1150,
+    baseUsdMax: 2900,
   },
   {
     id: "saas-development",
@@ -136,10 +136,10 @@ export const AGENCY_SERVICES: ServiceItem[] = [
       "Observability, rate limiting, and CI/CD setup",
     ],
     complexity: "Enterprise Platform (10–18 Weeks)",
-    baseInrMin: 500000,
-    baseInrMax: 1600000,
-    baseUsdMin: 18000,
-    baseUsdMax: 60000,
+    baseInrMin: 120000,
+    baseInrMax: 300000,
+    baseUsdMin: 1450,
+    baseUsdMax: 3600,
   },
   {
     id: "ai-integration",
@@ -161,10 +161,10 @@ export const AGENCY_SERVICES: ServiceItem[] = [
       "Audit logging & human review interface",
     ],
     complexity: "Core Build (6–10 Weeks)",
-    baseInrMin: 240000,
-    baseInrMax: 750000,
-    baseUsdMin: 9000,
-    baseUsdMax: 28000,
+    baseInrMin: 40000,
+    baseInrMax: 120000,
+    baseUsdMin: 500,
+    baseUsdMax: 1450,
   },
   {
     id: "ui-ux-design",
@@ -186,10 +186,10 @@ export const AGENCY_SERVICES: ServiceItem[] = [
       "Developer-ready token specification",
     ],
     complexity: "Focused Sprint (3–5 Weeks)",
-    baseInrMin: 90000,
-    baseInrMax: 280000,
-    baseUsdMin: 3500,
-    baseUsdMax: 11000,
+    baseInrMin: 15000,
+    baseInrMax: 45000,
+    baseUsdMin: 200,
+    baseUsdMax: 550,
   },
   {
     id: "website-redesign",
@@ -211,10 +211,10 @@ export const AGENCY_SERVICES: ServiceItem[] = [
       "Analytics, conversion tracking & accessibility upgrades",
     ],
     complexity: "Focused Sprint (3–5 Weeks)",
-    baseInrMin: 110000,
-    baseInrMax: 320000,
-    baseUsdMin: 4000,
-    baseUsdMax: 12500,
+    baseInrMin: 20000,
+    baseInrMax: 55000,
+    baseUsdMin: 250,
+    baseUsdMax: 700,
   },
   {
     id: "business-automation",
@@ -236,10 +236,10 @@ export const AGENCY_SERVICES: ServiceItem[] = [
       "Operator dashboard for monitoring & manual overrides",
     ],
     complexity: "Core Build (6–10 Weeks)",
-    baseInrMin: 180000,
-    baseInrMax: 580000,
-    baseUsdMin: 6500,
-    baseUsdMax: 22000,
+    baseInrMin: 35000,
+    baseInrMax: 95000,
+    baseUsdMin: 450,
+    baseUsdMax: 1150,
   },
 ];
 
@@ -258,63 +258,5 @@ export interface MarketLandingPage {
   recommendedServices: string[];
 }
 
-export const SEO_LANDING_PAGES: MarketLandingPage[] = [
-  {
-    slug: "us-businesses",
-    title: "Website & Application Development for US Businesses",
-    metaTitle: "Custom Web & App Development for US Businesses | Valence Atelier",
-    metaDescription:
-      "Bespoke website development, SaaS engineering, and AI automation for ambitious US companies across New York, Austin, San Francisco, and Chicago.",
-    eyebrow: "INTERNATIONAL MARKET · UNITED STATES",
-    headline: "Digital Flagships & Custom Software for US Enterprises.",
-    intro:
-      "US buyers evaluate credibility within seconds. We engineer high-speed websites, SaaS platforms, and mobile apps aligned with North American conversion standards, ADA accessibility, and Eastern/Pacific overlap.",
-    marketFocus: "United States (USD · EST / PST Collaboration)",
-    currency: "USD",
-    timezone: "America/New_York",
-    highlights: [
-      {
-        title: "ADA & WCAG 2.2 Conscious Engineering",
-        detail: "Semantic HTML, keyboard navigation, and contrast compliance engineered from the ground up.",
-      },
-      {
-        title: "Sub-Second Core Web Vitals",
-        detail: "Optimized edge rendering and asset delivery built to outperform slow template competitors.",
-      },
-      {
-        title: "Full US Business-Hour Overlap",
-        detail: "Dedicated sprint demos, Slack/linear cadence, and transparent milestone billing in USD.",
-      },
-    ],
-    recommendedServices: ["website-development", "saas-development", "ai-integration"],
-  },
-  {
-    slug: "uk-businesses",
-    title: "Website & Application Development for UK Businesses",
-    metaTitle: "Bespoke Web & Software Studio for UK Businesses | Valence Atelier",
-    metaDescription:
-      "Tailored web applications, e-commerce platforms, and brand websites for UK businesses in London, Manchester, and Edinburgh. GDPR & GBP ready.",
-    eyebrow: "INTERNATIONAL MARKET · UNITED KINGDOM",
-    headline: "Architectural Digital Engineering for UK Brands & Ventures.",
-    intro:
-      "From London financial and architectural practices to scaling UK e-commerce brands, we deliver bespoke websites and web software built around UK GDPR, PECR compliance, and GBP commercial workflows.",
-    marketFocus: "United Kingdom (GBP · GMT / BST Collaboration)",
-    currency: "GBP",
-    timezone: "Europe/London",
-    highlights: [
-      {
-        title: "UK GDPR & Privacy-First Architecture",
-        detail: "Zero bloated third-party tracking scripts; clean consent-aware telemetry and data governance.",
-      },
-      {
-        title: "GBP & Multi-Region Commerce",
-        detail: "Seamless VAT handling, Stripe UK / Open Banking readiness, and localized fulfillment APIs.",
-      },
-      {
-        title: "Editorial British & International Taste",
-        detail: "Restrained, high-authority typography and tactile 3D craft without noisy SaaS clichés.",
-      },
-    ],
-    recommendedServices: ["website-redesign", "ecommerce-development", "web-application-development"],
-  },
-];
+// No regional landing pages: Valence Atelier is an India-based studio working remotely.
+export const SEO_LANDING_PAGES: MarketLandingPage[] = [];

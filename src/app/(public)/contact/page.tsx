@@ -17,14 +17,18 @@ import {
 import { CountrySelector } from "@/components/i18n/CountrySelector";
 import { useLocaleCurrency } from "@/components/i18n/LocaleCurrencyContext";
 import { trackGa4Event } from "@/lib/analytics/ga4";
-import { STUDIO_CONTACT, formatTelHref } from "@/lib/constants/contact";
+import {
+  STUDIO_CONTACT,
+  formatPhoneDisplay,
+  formatTelHref,
+  formatWhatsAppHref,
+} from "@/lib/constants/contact";
 import {
   SOVEREIGN_CURRENCIES,
   findCountryByAlpha2,
   type Country195Record,
 } from "@/lib/constants/countries-195";
 import { DEFAULT_COUNTRY, DEFAULT_CURRENCY } from "@/lib/constants/currency-config";
-import { GLOBAL_MARKETS } from "@/lib/constants/markets";
 import { AGENCY_SERVICES } from "@/lib/constants/services";
 
 const STANDARD_SERVICE_TITLES = [
@@ -51,8 +55,8 @@ function ContactFormInner() {
   const [phoneLocal, setPhoneLocal] = useState("");
   const [projectType, setProjectType] = useState("Website Development");
   const [currency, setCurrency] = useState<string>(DEFAULT_CURRENCY);
-  const [budgetRange, setBudgetRange] = useState("1,00,000 – 3,50,000");
-  const [timeline, setTimeline] = useState("6–10 weeks");
+  const [budgetRange, setBudgetRange] = useState("25,000 – 60,000");
+  const [timeline, setTimeline] = useState("2–3 weeks");
   const [requirements, setRequirements] = useState("");
   const [additionalInfo, setAdditionalInfo] = useState("");
   const [consultationRequested, setConsultationRequested] = useState(false);
@@ -256,7 +260,7 @@ function ContactFormInner() {
           <p>
             {confirmation.adminEmailSent
               ? `Your complete project brief was emailed directly to our developer desk (${STUDIO_CONTACT.email}) via ${confirmation.adminEmailProvider}.`
-              : `Your brief has been securely stored in the studio database and flagged in Admin Operations (${STUDIO_CONTACT.email}).`}
+              : `Your brief has been securely stored in the studio database and flagged for our studio team (${STUDIO_CONTACT.email}).`}
           </p>
           {confirmation.emailConfirmationSent && (
             <p className="text-sage">
@@ -338,7 +342,7 @@ function ContactFormInner() {
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="Your full name"
-            className="mt-2 w-full border border-cream/20 bg-charcoal px-4 py-3 text-sm text-cream focus:border-sage focus:outline-none"
+            className="mt-2 w-full min-w-0 truncate border border-cream/20 bg-charcoal px-4 py-3 text-sm text-cream focus:border-sage focus:outline-none"
           />
         </div>
         <div>
@@ -356,7 +360,7 @@ function ContactFormInner() {
             value={businessName}
             onChange={(e) => setBusinessName(e.target.value)}
             placeholder="Your company or startup"
-            className="mt-2 w-full border border-cream/20 bg-charcoal px-4 py-3 text-sm text-cream focus:border-sage focus:outline-none"
+            className="mt-2 w-full min-w-0 truncate border border-cream/20 bg-charcoal px-4 py-3 text-sm text-cream focus:border-sage focus:outline-none"
           />
         </div>
       </div>
@@ -376,13 +380,13 @@ function ContactFormInner() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@company.com"
-            className="mt-2 w-full border border-cream/20 bg-charcoal px-4 py-3 text-sm text-cream focus:border-sage focus:outline-none"
+            className="mt-2 w-full min-w-0 truncate border border-cream/20 bg-charcoal px-4 py-3 text-sm text-cream focus:border-sage focus:outline-none"
           />
         </div>
 
         <CountrySelector
           id="brief-country-selector"
-          label="Country (All 195 Countries) *"
+          label="Country *"
           valueAlpha2={selectedCountry.alpha2}
           onSelect={handleCountrySelect}
         />
@@ -430,7 +434,7 @@ function ContactFormInner() {
             id="brief-project-type"
             value={projectType}
             onChange={(e) => setProjectType(e.target.value)}
-            className="mt-2 w-full border border-cream/20 bg-charcoal px-4 py-3 text-sm text-cream focus:border-sage focus:outline-none"
+            className="mt-2 w-full min-w-0 truncate border border-cream/20 bg-charcoal px-4 py-3 text-sm text-cream focus:border-sage focus:outline-none"
           >
             {STANDARD_SERVICE_TITLES.map((title) => (
               <option key={title} value={title}>
@@ -444,7 +448,7 @@ function ContactFormInner() {
         </div>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-3">
+      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         <div>
           <label
             htmlFor="brief-currency"
@@ -459,11 +463,11 @@ function ContactFormInner() {
               setCurrency(e.target.value);
               setCurrencyCodeOnly(e.target.value);
             }}
-            className="mt-2 w-full border border-cream/20 bg-charcoal px-4 py-3 font-mono text-sm text-cream focus:border-sage focus:outline-none"
+            className="mt-2 w-full min-w-0 truncate border border-cream/20 bg-charcoal px-4 py-3 font-mono text-sm text-cream focus:border-sage focus:outline-none"
           >
             {SOVEREIGN_CURRENCIES.map((c) => (
               <option key={c.code} value={c.code}>
-                {c.code} — {c.name} ({c.symbol})
+                {c.code} ({c.symbol})
               </option>
             ))}
           </select>
@@ -474,38 +478,42 @@ function ContactFormInner() {
             htmlFor="brief-budget"
             className="block font-mono text-xs uppercase tracking-wider text-ash"
           >
-            Project Budget ({currency}) *
+            Budget ({currency}) *
           </label>
           <select
             id="brief-budget"
             value={budgetRange}
             onChange={(e) => setBudgetRange(e.target.value)}
-            className="mt-2 w-full border border-cream/20 bg-charcoal px-4 py-3 text-sm text-cream focus:border-sage focus:outline-none"
+            className="mt-2 w-full min-w-0 truncate border border-cream/20 bg-charcoal px-4 py-3 text-sm text-cream focus:border-sage focus:outline-none"
           >
             {currency === "INR" ? (
               <>
-                <option value="50,000 – 1,00,000">₹50,000 – ₹1,00,000 INR</option>
-                <option value="1,00,000 – 3,50,000">₹1,00,000 – ₹3,50,000 INR</option>
-                <option value="3,50,000 – 8,00,000">₹3,50,000 – ₹8,00,000 INR</option>
-                <option value="8,00,000+">₹8,00,000+ INR</option>
+                <option value="Under 25,000">Under ₹25,000 INR</option>
+                <option value="25,000 – 60,000">₹25,000 – ₹60,000 INR</option>
+                <option value="60,000 – 1,20,000">₹60,000 – ₹1,20,000 INR</option>
+                <option value="1,20,000 – 3,00,000">₹1,20,000 – ₹3,00,000 INR</option>
+                <option value="3,00,000+">₹3,00,000+ INR</option>
               </>
             ) : (
               <>
-                <option value="3,500 – 8,000">3,500 – 8,000 {currency}</option>
-                <option value="8,000 – 18,000">8,000 – 18,000 {currency}</option>
-                <option value="18,000 – 35,000">18,000 – 35,000 {currency}</option>
-                <option value="35,000 – 75,000+">35,000 – 75,000+ {currency}</option>
+                <option value="Under 300">Under 300 {currency}</option>
+                <option value="300 – 750">300 – 750 {currency}</option>
+                <option value="750 – 1,500">750 – 1,500 {currency}</option>
+                <option value="1,500 – 3,600">1,500 – 3,600 {currency}</option>
+                <option value="3,600+">3,600+ {currency}</option>
               </>
             )}
             {![
-              "50,000 – 1,00,000",
-              "1,00,000 – 3,50,000",
-              "3,50,000 – 8,00,000",
-              "8,00,000+",
-              "3,500 – 8,000",
-              "8,000 – 18,000",
-              "18,000 – 35,000",
-              "35,000 – 75,000+",
+              "Under 25,000",
+              "25,000 – 60,000",
+              "60,000 – 1,20,000",
+              "1,20,000 – 3,00,000",
+              "3,00,000+",
+              "Under 300",
+              "300 – 750",
+              "750 – 1,500",
+              "1,500 – 3,600",
+              "3,600+",
             ].includes(budgetRange) && (
               <option value={budgetRange}>{budgetRange} (From Estimator)</option>
             )}
@@ -523,11 +531,11 @@ function ContactFormInner() {
             id="brief-timeline"
             value={timeline}
             onChange={(e) => setTimeline(e.target.value)}
-            className="mt-2 w-full border border-cream/20 bg-charcoal px-4 py-3 text-sm text-cream focus:border-sage focus:outline-none"
+            className="mt-2 w-full min-w-0 truncate border border-cream/20 bg-charcoal px-4 py-3 text-sm text-cream focus:border-sage focus:outline-none"
           >
-            <option value="3–5 weeks">3–5 weeks (Focused)</option>
-            <option value="6–10 weeks">6–10 weeks (Core Build)</option>
-            <option value="10–18 weeks">10–18 weeks (Platform)</option>
+            <option value="2–3 weeks">2–3 weeks (Website)</option>
+            <option value="4–6 weeks">4–6 weeks (Store / App)</option>
+            <option value="7–12 weeks">7–12 weeks (Platform)</option>
             <option value="Flexible / Phased">Flexible / Phased</option>
             {timeline.startsWith("~") && (
               <option value={timeline}>{timeline} (From Estimator)</option>
@@ -551,7 +559,7 @@ function ContactFormInner() {
           value={requirements}
           onChange={(e) => setRequirements(e.target.value)}
           placeholder="Describe your business objectives, key workflows, required integrations, or challenges with an existing site..."
-          className="mt-2 w-full border border-cream/20 bg-charcoal px-4 py-3 text-sm text-cream focus:border-sage focus:outline-none"
+          className="mt-2 w-full min-w-0 truncate border border-cream/20 bg-charcoal px-4 py-3 text-sm text-cream focus:border-sage focus:outline-none"
         />
       </div>
 
@@ -589,8 +597,8 @@ function ContactFormInner() {
               <option value="Afternoon (Your Local Timezone)">
                 Afternoon (Your Local Timezone)
               </option>
-              <option value="Evening (IST / EU / US Overlap)">
-                Evening (IST / EU / US Overlap)
+              <option value="Evening (IST)">
+                Evening (IST)
               </option>
             </select>
           </div>
@@ -610,7 +618,7 @@ function ContactFormInner() {
           value={additionalInfo}
           onChange={(e) => setAdditionalInfo(e.target.value)}
           placeholder="Current website URL, brand guidelines, or target launch date..."
-          className="mt-2 w-full border border-cream/20 bg-charcoal px-4 py-3 text-sm text-cream focus:border-sage focus:outline-none"
+          className="mt-2 w-full min-w-0 truncate border border-cream/20 bg-charcoal px-4 py-3 text-sm text-cream focus:border-sage focus:outline-none"
         />
       </div>
 
@@ -681,7 +689,7 @@ export default function ContactPage() {
           <aside className="min-w-0 space-y-6 lg:col-span-4">
             <div className="border border-cream/15 bg-charcoal-deep p-6">
               <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-sage">
-                <Mail className="h-3.5 w-3.5" /> Direct Studio Desk (India HQ)
+                <Mail className="h-3.5 w-3.5" /> Direct Studio Contact (India)
               </p>
               <div className="mt-3 space-y-2.5 text-sm">
                 <a
@@ -694,12 +702,12 @@ export default function ContactPage() {
                   href={formatTelHref(primaryPhone)}
                   className="inline-flex items-center gap-2 font-mono text-xs text-sage underline-offset-4 hover:text-cream hover:underline"
                 >
-                  <Phone className="h-3.5 w-3.5" /> {primaryPhone}
+                  <Phone className="h-3.5 w-3.5" /> {formatPhoneDisplay(primaryPhone)}
                 </a>
               </div>
               {whatsapp && (
                 <a
-                  href={`https://wa.me/${whatsapp.replace(/[^0-9]/g, "")}`}
+                  href={formatWhatsAppHref(whatsapp)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-4 inline-flex items-center gap-2 border border-sage/40 px-4 py-2 font-mono text-xs text-sage hover:bg-sage hover:text-charcoal"
@@ -721,26 +729,21 @@ export default function ContactPage() {
 
             <div className="border border-cream/15 bg-charcoal-deep p-6">
               <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-earth-light">
-                <Globe2 className="h-3.5 w-3.5" /> Global Delivery Regions
+                <Globe2 className="h-3.5 w-3.5" /> How We Work
               </p>
-              <p className="mt-2 text-xs text-ash">
-                Serving India (INR base) &amp; all 195 UN countries worldwide.
-              </p>
-              <ul className="mt-4 space-y-2.5 font-mono text-xs text-cream/80">
-                {GLOBAL_MARKETS.slice(0, 9).map((m) => (
-                  <li
-                    key={m.code}
-                    className="flex flex-wrap items-center justify-between gap-2 border-b border-cream/5 pb-2"
+              <ul className="mt-4 space-y-2.5 text-sm text-cream/85">
+                <li>India-based studio, working with clients remotely</li>
+                <li>Websites from ₹25,000, quoted in INR after a free consultation</li>
+                <li>Most business websites ready in about 2–3 weeks</li>
+                <li>
+                  Call or WhatsApp:{" "}
+                  <a
+                    href={formatTelHref(primaryPhone)}
+                    className="text-sage underline-offset-4 hover:text-cream hover:underline"
                   >
-                    <span>{m.name}</span>
-                    <a
-                      href={formatTelHref(primaryPhone)}
-                      className="text-sage underline-offset-4 hover:text-cream hover:underline"
-                    >
-                      {m.phoneDisplay}
-                    </a>
-                  </li>
-                ))}
+                    {formatPhoneDisplay(primaryPhone)}
+                  </a>
+                </li>
               </ul>
             </div>
           </aside>

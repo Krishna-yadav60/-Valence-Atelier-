@@ -151,7 +151,7 @@ export function CountrySelector({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search 195 countries or currency (e.g. India, USD, EUR)..."
+              placeholder="Search country or currency (e.g. India, USD, EUR)..."
               aria-label="Search country or currency"
               className="w-full bg-transparent text-xs text-cream placeholder:text-ash focus:outline-none"
             />
@@ -169,7 +169,7 @@ export function CountrySelector({
 
           <ul
             role="listbox"
-            aria-label="195 Sovereign Countries"
+            aria-label="Countries"
             className="max-h-72 overflow-y-auto divide-y divide-cream/5 text-xs"
           >
             {filtered.length === 0 ? (
@@ -215,7 +215,7 @@ export function CountrySelector({
 
           <div className="flex items-center justify-between border-t border-cream/10 bg-charcoal px-3 py-1.5 font-mono text-[10px] text-ash">
             <span className="inline-flex items-center gap-1">
-              <Globe2 className="h-3 w-3 text-sage" /> {filtered.length} / 195 UN Countries
+              <Globe2 className="h-3 w-3 text-sage" /> {filtered.length} countries
             </span>
             <span>Base: INR (₹)</span>
           </div>

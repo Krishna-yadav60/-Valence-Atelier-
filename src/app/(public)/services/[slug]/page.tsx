@@ -208,7 +208,7 @@ export default async function ServiceOrMarketDetailPage({
               label="Preliminary Range"
             />
             <p className="mt-1 text-xs text-ash">
-              Valence Atelier quotes &amp; invoices in INR (₹) by default; 195-market live FX equivalents supported.
+              Valence Atelier quotes in INR (₹). Final price is confirmed in writing after a free consultation.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -219,10 +219,10 @@ export default async function ServiceOrMarketDetailPage({
               Start Your Project <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              href="/checkout"
+              href="/contact?consultation=1"
               className="inline-flex min-h-[44px] items-center border border-earth/50 px-5 py-4 font-mono text-xs uppercase tracking-[0.16em] text-cream transition-colors hover:border-sage hover:text-sage"
             >
-              Book Sprint / Deposit
+              Book a Free Consultation
             </Link>
           </div>
         </div>

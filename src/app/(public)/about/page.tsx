@@ -3,9 +3,9 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "About Us — Studio Philosophy & Global Engineering",
+  title: "About Us — Studio Philosophy",
   description:
-    "Why Valence Atelier rejects predefined templates in favor of tailored digital architecture built around your business, brand, and international markets.",
+    "Why Valence Atelier rejects predefined templates in favor of tailored websites and apps built around your business and brand. India-based, working remotely."
   alternates: { canonical: "/about" },
 };
 
@@ -14,7 +14,7 @@ export default function AboutPage() {
     <div className="bg-charcoal pt-28 pb-20 text-cream sm:pb-24">
       <section className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-10">
         <p className="font-mono text-xs uppercase tracking-[0.22em] text-sage">
-          Studio Manifesto · Global Digital Engineering
+          Studio Manifesto · India-Based, Remote-First
         </p>
         <h1 className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-editorial sm:text-4xl md:text-6xl">
           Every Business Deserves Technology{" "}
@@ -26,7 +26,7 @@ export default function AboutPage() {
           Most agencies sell speed by squeezing your company into recycled templates. At
           Valence Atelier, we unite creative studio taste with senior full-stack
           engineering—crafting bespoke websites, software platforms, mobile apps, and AI
-          automation tailored to your market, currency, and commercial goals.
+          automation tailored to your customers and commercial goals.
         </p>
 
         <div className="mt-16 grid gap-8 md:grid-cols-2">
@@ -35,12 +35,12 @@ export default function AboutPage() {
               01 · Our Vision
             </p>
             <h2 className="mt-3 font-display text-2xl font-bold">
-              Eliminate Generic Digital Mediocrity Worldwide
+              Eliminate Generic, Template-Looking Websites
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-cream/80">
-              Whether a hospitality group in London, a healthcare practice in Toronto, or
-              a SaaS startup in Singapore, ambitious businesses deserve software and web
-              experiences that command instant authority and convert effortlessly.
+              Whether you run a cafe, a clinic, a local service business, or a startup,
+              your website should look premium, load fast, and make it easy for customers
+              to enquire, book, or order.
             </p>
           </div>
 
@@ -53,7 +53,7 @@ export default function AboutPage() {
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-cream/80">
               We pair expressive 3D and editorial typography with clean relational
-              databases, automated business workflows, and transparent international
+              databases, automated business workflows, and transparent remote
               collaboration—delivering systems built to endure.
             </p>
           </div>
@@ -76,8 +76,8 @@ export default function AboutPage() {
                 desc: "Strict input validation, HTTPS hygiene, SSRF-safe server pipelines, and mobile Core Web Vitals optimization are standard—not paid add-ons.",
               },
               {
-                title: "Transparent Global Partnership",
-                desc: "Multi-currency proposals (USD, GBP, EUR, CAD, AUD, AED, SGD), clear sprint milestones, and honest technical guidance at every stage.",
+                title: "Transparent Pricing & Partnership",
+                desc: "Clear INR pricing (websites from ₹25,000), milestone-based delivery, and honest technical guidance at every stage.",
               },
             ].map((item) => (
               <div key={item.title} className="border-t border-charcoal/20 pt-5">

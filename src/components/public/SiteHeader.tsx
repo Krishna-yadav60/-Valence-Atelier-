@@ -12,7 +12,6 @@ const NAV_LINKS = [
   { href: "/services", label: "Services" },
   { href: "/work", label: "Work" },
   { href: "/about", label: "About" },
-  { href: "/checkout", label: "Checkout" },
 ];
 
 export function SiteHeader() {
@@ -46,7 +45,7 @@ export function SiteHeader() {
               Valence Atelier
             </span>
             <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ash">
-              Global Digital Studio
+              India-Based Digital Studio
             </span>
           </div>
         </Link>
@@ -68,12 +67,6 @@ export function SiteHeader() {
               </Link>
             );
           })}
-          <Link
-            href="/admin"
-            className="font-mono text-[11px] uppercase tracking-[0.16em] text-ash transition-colors hover:text-cream"
-          >
-            Platform
-          </Link>
           <CountrySelector
             compact
             valueAlpha2={country.alpha2}
@@ -107,7 +100,7 @@ export function SiteHeader() {
           <div className="flex flex-col gap-4">
             <CountrySelector
               compact
-              label="Market & Currency (195 Countries)"
+              label="Country & Currency"
               valueAlpha2={country.alpha2}
               onSelect={(c) => setCountryAndCurrency(c.alpha2, c.currencyCode)}
               id="mobile-country-selector"
@@ -135,13 +128,6 @@ export function SiteHeader() {
               className="inline-flex min-h-[44px] items-center justify-center border border-earth/50 px-5 py-3 font-mono text-xs uppercase tracking-[0.16em] text-cream"
             >
               Book a Free Consultation
-            </Link>
-            <Link
-              href="/admin"
-              onClick={() => setOpen(false)}
-              className="pt-1 font-mono text-xs uppercase tracking-[0.18em] text-sage"
-            >
-              Lead Intelligence Platform →
             </Link>
           </div>
         </nav>

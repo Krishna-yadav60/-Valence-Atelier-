@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { PriceRangeDisplay } from "@/components/public/PriceRangeDisplay";
-import { AGENCY_SERVICES, SEO_LANDING_PAGES } from "@/lib/constants/services";
+import { AGENCY_SERVICES } from "@/lib/constants/services";
 
 export const metadata: Metadata = {
   title: "Services — Custom Web, Mobile, SaaS & AI Automation",
@@ -26,24 +26,12 @@ export default function ServicesPage() {
         </h1>
         <p className="mt-5 max-w-2xl text-base leading-relaxed text-cream/80">
           Every engagement is architected from scratch around your industry, brand
-          positioning, target markets, and commercial metrics. No rigid templates.
+          positioning, customers, and commercial goals. No rigid templates.
         </p>
 
-        {/* International Market Entry Links */}
-        <div className="mt-10 flex flex-wrap gap-3 border-y border-cream/10 py-5">
-          <span className="font-mono text-xs uppercase tracking-[0.16em] text-ash self-center mr-2">
-            Regional Specialties:
-          </span>
-          {SEO_LANDING_PAGES.map((p) => (
-            <Link
-              key={p.slug}
-              href={`/services/${p.slug}`}
-              className="inline-flex items-center gap-2 border border-earth/50 bg-charcoal-deep px-4 py-2 font-mono text-xs text-cream transition-colors hover:border-sage hover:text-sage"
-            >
-              {p.marketFocus} <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-          ))}
-        </div>
+        <p className="mt-8 border-y border-cream/10 py-5 font-mono text-xs uppercase tracking-[0.16em] text-ash">
+          India-based studio · Working remotely · Websites from ₹25,000 · Free consultation
+        </p>
 
         <div className="mt-16 space-y-10">
           {AGENCY_SERVICES.map((svc, idx) => {
