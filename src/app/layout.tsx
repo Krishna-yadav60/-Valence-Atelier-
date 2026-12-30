@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     template: "%s | Valence Atelier",
   },
   description:
-    "Bespoke websites, e-commerce, mobile applications, and AI automation built around your business. India-based studio working with clients remotely; websites from ₹25,000."
+    "Bespoke websites, e-commerce, mobile applications, and AI automation built around your business. India-based studio working with clients remotely; websites from ₹25,000.",
   keywords: [
     "custom website development",
     "bespoke digital agency",
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
     siteName: "Valence Atelier",
     title: "Valence Atelier — Digital Experiences Built Around Your Business",
     description:
-      "Your vision. Our creativity. Technology built around your business. Custom websites, web & mobile applications, SaaS, and automation from our India-based studio."
+      "Your vision. Our creativity. Technology built around your business. Custom websites, web & mobile applications, SaaS, and automation from our India-based studio.",
     images: [
       {
         url: "/og-valence-atelier.png",

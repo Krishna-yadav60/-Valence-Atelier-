@@ -9,7 +9,7 @@ import {
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How Valence Atelier, India collects, uses, protects, and retains personal data, enquiry submissions, cookies, and analytics."
+    "How Valence Atelier, India collects, uses, protects, and retains personal data, enquiry submissions, cookies, and analytics.",
   alternates: { canonical: "/privacy-policy" },
 };
 

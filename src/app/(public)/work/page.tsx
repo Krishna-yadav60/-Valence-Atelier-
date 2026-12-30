@@ -10,7 +10,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Selected Work",
   description:
-    "Real work by Valence Atelier: a live demo website for Cafe Palette, Indore and a Foodman restaurant website showcase, plus clearly labeled 3D studio concepts."
+    "Real work by Valence Atelier: a live demo website for Cafe Palette, Indore and a Foodman restaurant website showcase, plus clearly labeled 3D studio concepts.",
   alternates: { canonical: "/work" },
 };
 

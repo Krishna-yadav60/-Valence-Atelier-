@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 export const metadata: Metadata = {
   title: "About Us — Studio Philosophy",
   description:
-    "Why Valence Atelier rejects predefined templates in favor of tailored websites and apps built around your business and brand. India-based, working remotely."
+    "Why Valence Atelier rejects predefined templates in favor of tailored websites and apps built around your business and brand. India-based, working remotely.",
   alternates: { canonical: "/about" },
 };
 
