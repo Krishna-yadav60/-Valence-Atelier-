@@ -4,17 +4,21 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { CountrySelector } from "@/components/i18n/CountrySelector";
+import { useLocaleCurrency } from "@/components/i18n/LocaleCurrencyContext";
+import { BrandMark } from "@/components/ui/BrandMark";
 
 const NAV_LINKS = [
   { href: "/services", label: "Services" },
   { href: "/work", label: "Work" },
   { href: "/about", label: "About" },
-  { href: "/contact", label: "Start Project" },
+  { href: "/checkout", label: "Checkout" },
 ];
 
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { country, setCountryAndCurrency } = useLocaleCurrency();
 
   useEffect(() => {
     setOpen(false);
@@ -36,9 +40,7 @@ export function SiteHeader() {
           href="/"
           className="group flex items-center gap-3 text-cream transition-opacity hover:opacity-90"
         >
-          <span className="flex h-9 w-9 items-center justify-center border border-earth bg-charcoal-deep font-display text-sm font-bold tracking-wider text-cream transition-colors group-hover:border-sage">
-            VA
-          </span>
+          <BrandMark className="h-9 w-9" />
           <div className="leading-none">
             <span className="block font-display text-sm font-bold uppercase tracking-[0.2em]">
               Valence Atelier
@@ -49,7 +51,7 @@ export function SiteHeader() {
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-8 md:flex" aria-label="Primary Navigation">
+        <nav className="hidden items-center gap-5 lg:flex xl:gap-7" aria-label="Primary Navigation">
           {NAV_LINKS.map((item) => {
             const active =
               pathname === item.href ||
@@ -72,11 +74,17 @@ export function SiteHeader() {
           >
             Platform
           </Link>
+          <CountrySelector
+            compact
+            valueAlpha2={country.alpha2}
+            onSelect={(c) => setCountryAndCurrency(c.alpha2, c.currencyCode)}
+            id="header-country-selector"
+          />
           <Link
             href="/contact"
-            className="inline-flex items-center gap-2 border border-sage/70 bg-sage/10 px-4 py-2 font-mono text-xs uppercase tracking-[0.16em] text-cream transition-all duration-200 hover:-translate-y-0.5 hover:bg-sage hover:text-charcoal"
+            className="inline-flex min-h-[40px] items-center gap-2 whitespace-nowrap border border-sage/70 bg-sage px-4 py-2 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-charcoal transition-all duration-200 hover:-translate-y-0.5 hover:bg-cream"
           >
-            Brief Us <ArrowUpRight className="h-3.5 w-3.5" />
+            Start Your Project <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </nav>
 
@@ -85,7 +93,7 @@ export function SiteHeader() {
           onClick={() => setOpen((v) => !v)}
           aria-label="Toggle navigation menu"
           aria-expanded={open}
-          className="inline-flex h-10 w-10 items-center justify-center border border-cream/20 text-cream transition-colors hover:border-sage md:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center border border-cream/20 text-cream transition-colors hover:border-sage lg:hidden"
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -94,19 +102,40 @@ export function SiteHeader() {
       {open && (
         <nav
           aria-label="Mobile Navigation"
-          className="border-t border-cream/10 bg-charcoal-deep px-6 py-6 md:hidden"
+          className="border-t border-cream/10 bg-charcoal-deep px-6 py-6 lg:hidden"
         >
           <div className="flex flex-col gap-4">
+            <CountrySelector
+              compact
+              label="Market & Currency (195 Countries)"
+              valueAlpha2={country.alpha2}
+              onSelect={(c) => setCountryAndCurrency(c.alpha2, c.currencyCode)}
+              id="mobile-country-selector"
+            />
             {NAV_LINKS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="border-b border-cream/10 pb-3 font-display text-xl uppercase tracking-wide text-cream"
+                className="flex min-h-[44px] items-center border-b border-cream/10 pb-2 font-display text-xl uppercase tracking-wide text-cream"
               >
                 {item.label}
               </Link>
             ))}
+            <Link
+              href="/contact"
+              onClick={() => setOpen(false)}
+              className="mt-1 inline-flex min-h-[44px] items-center justify-center gap-2 bg-sage px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-charcoal"
+            >
+              Start Your Project <ArrowUpRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/contact?consultation=1"
+              onClick={() => setOpen(false)}
+              className="inline-flex min-h-[44px] items-center justify-center border border-earth/50 px-5 py-3 font-mono text-xs uppercase tracking-[0.16em] text-cream"
+            >
+              Book a Free Consultation
+            </Link>
             <Link
               href="/admin"
               onClick={() => setOpen(false)}

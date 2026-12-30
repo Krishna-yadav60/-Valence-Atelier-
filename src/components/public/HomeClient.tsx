@@ -126,13 +126,12 @@ export function HomeClient({ featuredProjects }: HomeClientProps) {
     if (prefersReduced) return;
 
     const ctx = gsap.context(() => {
-      // Hero entrance choreography (snappy so buttons and nav remain immediately responsive)
+      // Hero remains visible at opacity: 1 from SSR first paint for optimal LCP; subtle GPU translate only
       gsap.from(".hero-stagger", {
-        y: 20,
-        opacity: 0,
-        duration: 0.45,
-        stagger: 0.06,
-        ease: "power3.out",
+        y: 12,
+        duration: 0.4,
+        stagger: 0.05,
+        ease: "power2.out",
       });
 
       // Synchronize 3D Hero camera/sculpture transform with scroll
@@ -190,7 +189,7 @@ export function HomeClient({ featuredProjects }: HomeClientProps) {
   }, [featuredProjects.length]);
 
   return (
-    <div ref={rootRef} className="relative bg-charcoal text-cream">
+    <div ref={rootRef} className="relative overflow-x-clip bg-charcoal text-cream">
       {/* 1. INTERACTIVE 3D HERO */}
       <section
         ref={heroRef}
@@ -657,7 +656,7 @@ export function HomeClient({ featuredProjects }: HomeClientProps) {
                   },
                   {
                     title: "International Readiness from Day One",
-                    desc: "Native support for USD, GBP, EUR, CAD, AUD, AED, SGD, time-zone overlap, and regional privacy standards.",
+                    desc: "Quoted in INR (₹) permanent base currency with live FX previews across 195 countries, time-zone overlap, and regional privacy compliance.",
                   },
                 ].map((item) => (
                   <div
@@ -753,15 +752,15 @@ export function HomeClient({ featuredProjects }: HomeClientProps) {
           <div className="mt-9 flex flex-wrap justify-center gap-4">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-3 bg-sage px-8 py-4 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-charcoal transition-colors hover:bg-cream"
+              className="inline-flex min-h-[44px] items-center gap-3 bg-sage px-8 py-4 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-charcoal transition-colors hover:bg-cream"
             >
               Start Your Project <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              href="/services"
-              className="inline-flex items-center gap-3 border border-cream/25 px-8 py-4 font-mono text-xs uppercase tracking-[0.18em] text-cream transition-colors hover:border-sage hover:text-sage"
+              href="/contact?consultation=1"
+              className="inline-flex min-h-[44px] items-center gap-3 border border-cream/25 px-8 py-4 font-mono text-xs uppercase tracking-[0.18em] text-cream transition-colors hover:border-sage hover:text-sage"
             >
-              Review All 9 Services
+              Book a Free Consultation
             </Link>
           </div>
         </div>

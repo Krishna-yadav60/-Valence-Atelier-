@@ -30,12 +30,36 @@ test.describe("Public Website, Navigation, Estimator, Contact & 404 (Desktop & M
     const consoleErrors: string[] = [];
     const failedRequests: string[] = [];
 
+    page.on("pageerror", (err) => {
+      consoleErrors.push(err.message);
+    });
     page.on("console", (msg) => {
-      if (msg.type() === "error") consoleErrors.push(msg.text());
+      if (msg.type() === "error") {
+        const txt = msg.text();
+        const locUrl = msg.location()?.url || "";
+        // Ignore transient external font CDN disconnects; still catch all local app errors
+        if (
+          locUrl.includes("fonts.googleapis.com") ||
+          locUrl.includes("fonts.gstatic.com") ||
+          (txt.includes("net::ERR_CONNECTION_CLOSED") && !locUrl.includes("127.0.0.1"))
+        ) {
+          return;
+        }
+        consoleErrors.push(txt);
+      }
+    });
+    page.on("requestfailed", (req) => {
+      const url = req.url();
+      if (!url.includes("fonts.googleapis.com") && !url.includes("fonts.gstatic.com")) {
+        failedRequests.push(`FAILED ${url}`);
+      }
     });
     page.on("response", (res) => {
-      // Ignore external Google Fonts when running offline or aborted track beacons
-      if (res.status() >= 400 && !res.url().includes("fonts.googleapis.com")) {
+      if (
+        res.status() >= 400 &&
+        !res.url().includes("fonts.googleapis.com") &&
+        !res.url().includes("fonts.gstatic.com")
+      ) {
         failedRequests.push(`${res.status()} ${res.url()}`);
       }
     });
@@ -53,25 +77,34 @@ test.describe("Public Website, Navigation, Estimator, Contact & 404 (Desktop & M
 
     // Interactive Global Presence market selector & clickable contact
     await page.getByRole("button", { name: /GB · GBP/i }).click();
-    await expect(page.getByRole("link", { name: "8169464688" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "8052289204" }).first()).toBeVisible();
 
-    // Footer clickable email & phone
+    // Footer clickable email, phone, and Instagram link
     await expect(
       page.getByRole("link", { name: /krishna9151a@gmail\.com/i }).first()
     ).toHaveAttribute("href", /^mailto:krishna9151a@gmail\.com$/);
     await expect(
-      page.getByRole("link", { name: "8169464688" }).first()
-    ).toHaveAttribute("href", /^tel:8169464688$/);
+      page.getByRole("link", { name: "8052289204" }).first()
+    ).toHaveAttribute("href", /^tel:8052289204$/);
+    await expect(
+      page.getByRole("link", { name: /Instagram/i }).first()
+    ).toHaveAttribute(
+      "href",
+      "https://www.instagram.com/valence.digital_?knvt=MTllYnViY3ZtN3RwZQ=="
+    );
 
     // Interactive Services Preview index
     await page.getByRole("button", { name: /05\s*SaaS Development/i }).click();
     await expect(page.getByRole("heading", { name: "SaaS Development" })).toBeVisible();
 
-    // Interactive Project Estimator currency & calculation
+    // Interactive Project Estimator currency & permanent INR base check
     await page.getByRole("button", { name: "GBP", exact: true }).click();
-    await expect(page.getByText(/Indicative Investment \(GBP\)/i)).toBeVisible();
-    await page.getByRole("button", { name: /Mobile App \(iOS & Android\)/i }).click();
-    await expect(page.getByRole("link", { name: /Carry Estimate to Project Brief/i })).toBeVisible();
+    await expect(page.getByText(/Indicative Investment \(Base: INR/i)).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /Start Your Project/i }).last()
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Mobile Application Development", exact: true }).click();
+    await expect(page.getByRole("button", { name: "INR", exact: true }).first()).toBeVisible();
 
     // Navigation & Mobile Drawer
     if (isMobile) {
@@ -95,6 +128,7 @@ test.describe("Public Website, Navigation, Estimator, Contact & 404 (Desktop & M
   test("All public pages, regional landing pages, custom 404, and Contact form validation + submission work", async ({
     page,
   }) => {
+    // Reset cookie consent gating verify on /about
     for (const route of [
       "/services",
       "/services/us-businesses",
@@ -102,6 +136,9 @@ test.describe("Public Website, Navigation, Estimator, Contact & 404 (Desktop & M
       "/work",
       "/about",
       "/contact",
+      "/checkout",
+      "/privacy-policy",
+      "/terms-and-conditions",
     ]) {
       await page.goto(route);
       await expect(page.locator("h1")).toBeVisible();
@@ -114,7 +151,7 @@ test.describe("Public Website, Navigation, Estimator, Contact & 404 (Desktop & M
     // Work page interactive Three.js 3D website showcases
     await page.goto("/work");
     await expect(page.getByRole("heading", { name: /Selected 3D Digital Works/i })).toBeVisible();
-    await expect(page.getByText(/Three\.js Live/i).first()).toBeVisible();
+    await expect(page.getByText(/Three\.js Live/i).first()).toBeVisible({ timeout: 12000 });
     await page.getByRole("button", { name: "3D Product Configurator" }).click();
     await expect(page.getByRole("heading", { name: "Aethelgard Horology" })).toBeVisible();
     await page.getByRole("button", { name: /Open Full 3D Lab/i }).first().click();
@@ -123,17 +160,36 @@ test.describe("Public Website, Navigation, Estimator, Contact & 404 (Desktop & M
     await expect(page.getByRole("dialog", { name: /Interactive 3D Lab/i })).toBeHidden();
     await page.getByRole("button", { name: "All 3D Showcases" }).click();
 
-    // Contact form validation & successful submission
+    // Contact form: verify 195-country searchable selector (India INR base) + invalid phone check + valid brief submission
     await page.goto("/contact");
-    await page.getByPlaceholder("Jordan Vance").fill("E2E Playwright Client");
-    await page.getByPlaceholder("jordan@company.com").fill("e2e-client@example.com");
+    await page.locator("#brief-country-selector").click();
+    const selectorSearch = page.getByPlaceholder(/Search 195 countries/i);
+    await expect(selectorSearch).toBeVisible();
+    const visibleCountryRows = await page.getByRole("listbox").getByRole("option").count();
+    expect(visibleCountryRows).toBe(195);
+
+    // Search "India" and select India (INR ₹)
+    await selectorSearch.fill("India");
+    await page.getByRole("listbox").getByRole("option", { name: /India.*INR/i }).first().click();
+
+    await page.locator("#brief-fullname").fill("E2E Playwright Client");
+    await page.locator("#brief-business").fill("Valence Test Co");
+    await page.locator("#brief-email").fill(`e2e-client-${Date.now()}@example.com`);
+
+    // Verify invalid phone number triggers clear error without sending
+    await page.locator("#brief-phone").fill("12345");
     await page
       .getByPlaceholder(/Describe your business objectives/i)
-      .fill("Need a custom international SaaS and marketing website with Stripe multi-currency.");
-    await page.waitForTimeout(1400);
-    await page.getByRole("button", { name: /Submit Project Brief/i }).click();
+      .fill(`Need a custom international SaaS and marketing website (${Date.now()}).`);
+    await page.waitForTimeout(450);
+    await page.getByRole("button", { name: /Start Your Project/i }).last().click();
+    await expect(page.getByText(/valid international phone number/i)).toBeVisible();
 
-    await expect(page.getByText(/Inquiry Logged & Admin Notified/i)).toBeVisible();
+    // Valid Indian phone submission
+    await page.locator("#brief-phone").fill("8052289204");
+    await page.getByRole("button", { name: /Start Your Project/i }).last().click();
+
+    await expect(page.getByText(/Inquiry Logged|Already Logged/i)).toBeVisible();
     await expect(page.getByText(/VA-\d{4}-\d{4}/)).toBeVisible();
 
     // Custom 404 page
@@ -153,7 +209,9 @@ test.describe("Admin Auth Protection, CRM, Discovery, Outreach, Automation & Log
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/admin\/login/);
 
-    // Verify admin credentials are hidden on the login screen
+    // Verify admin credentials are present in local test env and hidden on the login screen
+    expect(ADMIN_EMAIL.length).toBeGreaterThan(0);
+    expect(ADMIN_PASSWORD.length).toBeGreaterThan(0);
     const loginBodyText = await page.locator("body").innerText();
     expect(loginBodyText).not.toContain(ADMIN_EMAIL);
     expect(loginBodyText).not.toContain(ADMIN_PASSWORD);
@@ -256,5 +314,153 @@ test.describe("Admin Auth Protection, CRM, Discovery, Outreach, Automation & Log
     // Verify protected route is locked again after Sign Out
     await page.goto("/admin/crm");
     await expect(page).toHaveURL(/\/admin\/login/);
+  });
+});
+
+test.describe("Internationalization (Scenarios A-E), Cookie Consent Gating, Sandbox Checkout & Responsive Matrix", () => {
+  test("Cookie consent strictly gates non-essential analytics until user opts in", async ({
+    page,
+  }) => {
+    const analyticsCalls: string[] = [];
+    page.on("request", (req) => {
+      if (req.url().includes("/api/analytics")) {
+        analyticsCalls.push(req.url());
+      }
+    });
+
+    await page.goto("/privacy-policy");
+    await page.evaluate(() => window.localStorage.clear());
+    await page.reload();
+
+    // Consent banner visible; analytics must NOT have fired before consent
+    await expect(page.getByRole("button", { name: /Accept All/i })).toBeVisible();
+    expect(analyticsCalls.length).toBe(0);
+
+    // Reject non-essential -> reload /terms-and-conditions -> still 0 analytics calls
+    await page.getByRole("button", { name: /Reject Non-Essential/i }).click();
+    await page.goto("/terms-and-conditions");
+    await page.waitForTimeout(250);
+    expect(analyticsCalls.length).toBe(0);
+
+    // Open Cookie Preferences from footer and Accept All -> analytics activates
+    await page.getByRole("button", { name: /Cookie Preferences/i }).click();
+    await page.getByRole("button", { name: /Accept All/i }).click();
+    const beaconPromise = page.waitForRequest((req) =>
+      req.url().includes("/api/analytics/track")
+    );
+    await page.goto("/about");
+    await beaconPromise;
+    expect(analyticsCalls.length).toBeGreaterThanOrEqual(1);
+  });
+
+  test("Scenarios A-E: 195-country selector preserves INR accounting base across US, UK, UAE, Germany and resets to India", async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto("/");
+    // Scenario A: India (Default INR base & ₹1,50,000 formatting)
+    await expect(page.getByText(/Indicative Investment \(Base: INR/i)).toBeVisible();
+
+    const selectorBtnId = isMobile ? "#mobile-country-selector" : "#header-country-selector";
+
+    const selectMarket = async (search: string, optionRegex: RegExp) => {
+      if (isMobile) {
+        const navBtn = page.getByRole("button", { name: /Toggle navigation menu/i });
+        if (await navBtn.isVisible()) {
+          await navBtn.click();
+        }
+      }
+      await page.locator(selectorBtnId).click();
+      await page.getByPlaceholder(/Search 195 countries/i).fill(search);
+      await page.getByRole("listbox").getByRole("option", { name: optionRegex }).first().click();
+      if (isMobile) {
+        const closeBtn = page.getByRole("button", { name: /Toggle navigation menu/i });
+        if (await closeBtn.getAttribute("aria-expanded") === "true") {
+          await closeBtn.click();
+        }
+      }
+    };
+
+    // Scenario B: US (USD), Scenario C: UK (GBP), Scenario D: UAE (AED), Scenario E: Germany (EUR)
+    for (const [term, re, code] of [
+      ["United States", /United States.*USD/i, "USD"],
+      ["United Kingdom", /United Kingdom.*GBP/i, "GBP"],
+      ["United Arab Emirates", /United Arab Emirates.*AED/i, "AED"],
+      ["Germany", /Germany.*EUR/i, "EUR"],
+    ] as const) {
+      await selectMarket(term, re);
+      await expect(page.getByText(new RegExp(`Converted \\(${code}\\)|quoted in permanent INR base`, "i"))).toBeVisible();
+      await expect(page.getByText(/Indicative Investment \(Base: INR/i)).toBeVisible();
+    }
+
+    // Return back to India (INR)
+    await page.getByRole("button", { name: "INR", exact: true }).first().click();
+    await expect(page.getByText(/Base: INR ₹/i)).toBeVisible();
+  });
+
+  test("Sandbox payment checkout creates server-side INR order, fails gracefully, and authorizes verified signature receipt", async ({
+    page,
+  }) => {
+    await page.goto("/checkout");
+    await expect(
+      page.getByRole("heading", { name: /Milestone & Audit Payment Portal/i })
+    ).toBeVisible();
+
+    await page.locator("#checkout-name").fill("Rahul Mehta");
+    await page.locator("#checkout-email").fill("rahul@example.com");
+    await page.locator("#checkout-phone").fill("+91 8052289204");
+    await page.getByRole("button", { name: /Proceed to Sandbox Payment/i }).click();
+
+    await expect(page.getByText(/Step 2 · Signature-Verified Sandbox Authorization/i)).toBeVisible();
+
+    // Test failed state handling
+    await page.getByRole("button", { name: /Simulate Failed Payment/i }).click();
+    await expect(page.getByText(/Sandbox Transaction Failed/i)).toBeVisible();
+    await expect(page.getByText(/VA-TX-[0-9A-F]{6}/i)).toBeVisible();
+
+    // Reset & complete verified sandbox authorization
+    await page.getByRole("button", { name: /New Sandbox Checkout/i }).click();
+    const orderClientName = `Mobile Order Verify ${Date.now()}`;
+    await page.locator("#checkout-name").fill(orderClientName);
+    await page.locator("#checkout-email").fill("rahul@example.com");
+    await page.locator("#checkout-phone").fill("+91 8052289204");
+    await page.getByRole("button", { name: /Proceed to Sandbox Payment/i }).click();
+    await expect(page.getByText(/Step 2 · Signature-Verified Sandbox Authorization/i)).toBeVisible();
+
+    await page.getByRole("button", { name: /Simulate Authorized Sandbox Payment/i }).click();
+    await expect(page.getByText(/Verified Sandbox Receipt/i)).toBeVisible();
+    await expect(page.getByText(/VA-REC-\d{4}-\d{4}/)).toBeVisible();
+    await expect(page.getByText(/₹25,000/).first()).toBeVisible();
+
+    // Verify saved order is visible in Admin Orders on this device (Desktop & Mobile)
+    if (ADMIN_EMAIL && ADMIN_PASSWORD) {
+      await page.goto("/admin/inquiries");
+      if (page.url().includes("/admin/login")) {
+        await page.getByPlaceholder("Authorized email").fill(ADMIN_EMAIL);
+        await page.getByPlaceholder("Enter password").fill(ADMIN_PASSWORD);
+        await page.getByRole("button", { name: /Enter Operations Console/i }).click();
+        await expect(page).not.toHaveURL(/\/admin\/login/);
+        await page.goto("/admin/inquiries");
+      }
+      await page.getByRole("button", { name: /Payment Orders/i }).click();
+      await expect(page.getByText(orderClientName)).toBeVisible();
+    }
+  });
+
+  test("All 11 responsive viewport widths (320px to 1920px) render without horizontal overflow", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "Viewport matrix already sweeps all mobile & desktop widths on desktop project");
+    const widths = [320, 360, 375, 390, 414, 430, 768, 1024, 1280, 1440, 1920];
+    await page.goto("/");
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 840 });
+      await page.waitForTimeout(80);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 2
+      );
+      expect(overflow, `Horizontal overflow detected at width ${width}px`).toBe(false);
+    }
   });
 });

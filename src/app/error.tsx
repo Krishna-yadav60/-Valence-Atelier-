@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { AlertTriangle, RotateCcw } from "lucide-react";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { STUDIO_CONTACT } from "@/lib/constants/contact";
 
 export default function GlobalError({
@@ -18,11 +19,9 @@ export default function GlobalError({
       <div className="w-full max-w-xl border border-red-500/35 bg-charcoal-deep p-7 sm:p-10">
         <Link
           href="/"
-          className="inline-flex items-center gap-2.5 font-display text-sm font-bold uppercase tracking-[0.2em] text-cream hover:text-sage"
+          className="group inline-flex items-center gap-2.5 font-display text-sm font-bold uppercase tracking-[0.2em] text-cream hover:text-sage"
         >
-          <span className="flex h-8 w-8 items-center justify-center border border-earth bg-charcoal text-xs">
-            VA
-          </span>
+          <BrandMark className="h-8 w-8" />
           Valence Atelier
         </Link>
 

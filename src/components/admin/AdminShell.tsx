@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { BrandMark } from "@/components/ui/BrandMark";
 
 const ADMIN_NAV = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
@@ -54,10 +55,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <div className="flex h-full flex-col justify-between bg-[#0C0C09] text-cream">
       <div>
         <div className="border-b border-cream/10 px-5 py-5">
-          <Link href="/admin" className="flex items-center gap-3">
-            <span className="flex h-8 w-8 items-center justify-center border border-sage/60 bg-charcoal font-display text-xs font-bold text-sage">
-              VA
-            </span>
+          <Link href="/admin" className="group flex items-center gap-3">
+            <BrandMark className="h-8 w-8" />
             <div>
               <span className="block font-display text-sm font-bold tracking-wide text-cream">
                 Lead Intelligence

@@ -9,6 +9,8 @@ export interface ServiceItem {
   technologies: string[];
   deliverables: string[];
   complexity: "Focused Sprint (3–5 Weeks)" | "Core Build (6–10 Weeks)" | "Enterprise Platform (10–18 Weeks)";
+  baseInrMin: number;
+  baseInrMax: number;
   baseUsdMin: number;
   baseUsdMax: number;
 }
@@ -34,6 +36,8 @@ export const AGENCY_SERVICES: ServiceItem[] = [
       "CMS integration & performance telemetry",
     ],
     complexity: "Focused Sprint (3–5 Weeks)",
+    baseInrMin: 120000,
+    baseInrMax: 350000,
     baseUsdMin: 4500,
     baseUsdMax: 14000,
   },
@@ -57,6 +61,8 @@ export const AGENCY_SERVICES: ServiceItem[] = [
       "Order management & analytics instrumentation",
     ],
     complexity: "Core Build (6–10 Weeks)",
+    baseInrMin: 220000,
+    baseInrMax: 650000,
     baseUsdMin: 8000,
     baseUsdMax: 24000,
   },
@@ -80,6 +86,8 @@ export const AGENCY_SERVICES: ServiceItem[] = [
       "Automated test suite & cloud deployment pipeline",
     ],
     complexity: "Core Build (6–10 Weeks)",
+    baseInrMin: 320000,
+    baseInrMax: 950000,
     baseUsdMin: 12000,
     baseUsdMax: 38000,
   },
@@ -103,6 +111,8 @@ export const AGENCY_SERVICES: ServiceItem[] = [
       "Store submission assets & telemetry setup",
     ],
     complexity: "Enterprise Platform (10–18 Weeks)",
+    baseInrMin: 420000,
+    baseInrMax: 1200000,
     baseUsdMin: 15000,
     baseUsdMax: 45000,
   },
@@ -126,6 +136,8 @@ export const AGENCY_SERVICES: ServiceItem[] = [
       "Observability, rate limiting, and CI/CD setup",
     ],
     complexity: "Enterprise Platform (10–18 Weeks)",
+    baseInrMin: 500000,
+    baseInrMax: 1600000,
     baseUsdMin: 18000,
     baseUsdMax: 60000,
   },
@@ -149,6 +161,8 @@ export const AGENCY_SERVICES: ServiceItem[] = [
       "Audit logging & human review interface",
     ],
     complexity: "Core Build (6–10 Weeks)",
+    baseInrMin: 240000,
+    baseInrMax: 750000,
     baseUsdMin: 9000,
     baseUsdMax: 28000,
   },
@@ -172,6 +186,8 @@ export const AGENCY_SERVICES: ServiceItem[] = [
       "Developer-ready token specification",
     ],
     complexity: "Focused Sprint (3–5 Weeks)",
+    baseInrMin: 90000,
+    baseInrMax: 280000,
     baseUsdMin: 3500,
     baseUsdMax: 11000,
   },
@@ -195,6 +211,8 @@ export const AGENCY_SERVICES: ServiceItem[] = [
       "Analytics, conversion tracking & accessibility upgrades",
     ],
     complexity: "Focused Sprint (3–5 Weeks)",
+    baseInrMin: 110000,
+    baseInrMax: 320000,
     baseUsdMin: 4000,
     baseUsdMax: 12500,
   },
@@ -218,6 +236,8 @@ export const AGENCY_SERVICES: ServiceItem[] = [
       "Operator dashboard for monitoring & manual overrides",
     ],
     complexity: "Core Build (6–10 Weeks)",
+    baseInrMin: 180000,
+    baseInrMax: 580000,
     baseUsdMin: 6500,
     baseUsdMax: 22000,
   },

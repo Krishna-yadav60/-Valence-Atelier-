@@ -5,10 +5,20 @@ import type { InquiryRecord } from "@/lib/types";
 
 export async function GET() {
   const db = await getDb();
-  const inquiries = await db.queryAll<InquiryRecord>(
-    "SELECT * FROM inquiries ORDER BY created_at DESC LIMIT 200"
-  );
-  return NextResponse.json({ inquiries });
+  const [inquiries, paymentOrders] = await Promise.all([
+    db.queryAll<InquiryRecord>(
+      "SELECT * FROM inquiries ORDER BY created_at DESC LIMIT 200"
+    ),
+    db.queryAll(
+      `SELECT po.*, (
+         SELECT pt.receipt_code FROM payment_transactions pt
+         WHERE pt.order_id = po.id ORDER BY pt.created_at DESC LIMIT 1
+       ) as latest_receipt_code
+       FROM payment_orders po
+       ORDER BY po.created_at DESC LIMIT 100`
+    ),
+  ]);
+  return NextResponse.json({ inquiries, paymentOrders });
 }
 
 const updateInquirySchema = z.object({

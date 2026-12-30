@@ -1,27 +1,74 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, KeyRound, Settings } from "lucide-react";
+import { Database, Download, KeyRound, Receipt, Settings } from "lucide-react";
 import { FeedbackBanner } from "@/components/ui/FeedbackBanner";
+
+interface PaymentOrderSummary {
+  order_code: string;
+  package_name: string;
+  base_amount_inr: number;
+  transaction_currency: string;
+  transaction_amount: number;
+  gateway: string;
+  gateway_mode: string;
+  status: string;
+  created_at: string;
+}
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<Record<string, string>>({});
   const [dbDialect, setDbDialect] = useState("sqlite");
   const [adminEmail, setAdminEmail] = useState("");
+  const [backups, setBackups] = useState<string[]>([]);
+  const [paymentOrders, setPaymentOrders] = useState<PaymentOrderSummary[]>([]);
+  const [backingUp, setBackingUp] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
-  useEffect(() => {
+  const loadSettings = () => {
     fetch("/api/admin/settings")
       .then((r) => r.json())
       .then((d) => {
         setSettings(d.settings || {});
         setDbDialect(d.dbDialect || "sqlite");
         setAdminEmail(d.admin?.email || "");
+        setBackups(d.backups || []);
+        setPaymentOrders(d.paymentOrders || []);
       })
       .catch(() => {});
+  };
+
+  useEffect(() => {
+    loadSettings();
   }, []);
+
+  const createServerBackup = async () => {
+    setBackingUp(true);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "create_backup" }),
+      });
+      const d = await res.json();
+      if (res.ok && d.fileName) {
+        setFeedback({
+          type: "success",
+          message: `Private backup created: ${d.fileName}`,
+        });
+        loadSettings();
+      } else {
+        setFeedback({ type: "error", message: d.error || "Failed to create backup." });
+      }
+    } catch {
+      setFeedback({ type: "error", message: "Network error creating backup." });
+    } finally {
+      setBackingUp(false);
+    }
+  };
 
   const saveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -127,15 +174,15 @@ export default function AdminSettingsPage() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-ash">Default Currency</label>
+              <label className="block text-ash">Default Currency (Permanent INR Base)</label>
               <select
-                value={settings.default_currency || "USD"}
+                value={settings.default_currency || "INR"}
                 onChange={(e) =>
                   setSettings({ ...settings, default_currency: e.target.value })
                 }
                 className="mt-1 w-full border border-cream/20 bg-charcoal px-3 py-2 text-cream"
               >
-                {["USD", "GBP", "EUR", "CAD", "AUD", "AED", "SGD"].map((c) => (
+                {["INR", "USD", "GBP", "EUR", "CAD", "AUD", "AED", "SGD"].map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>
@@ -201,6 +248,85 @@ export default function AdminSettingsPage() {
             Update Admin Password
           </button>
         </form>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="space-y-4 border border-cream/15 bg-charcoal-deep p-6 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="inline-flex items-center gap-2 font-mono uppercase tracking-wider text-sage">
+              <Database className="h-3.5 w-3.5" /> Private Server Backups (14-Day Retention)
+            </h2>
+            <button
+              type="button"
+              onClick={createServerBackup}
+              disabled={backingUp}
+              className="border border-sage/60 bg-sage/15 px-3 py-1.5 font-mono text-[11px] font-semibold uppercase text-sage hover:bg-sage hover:text-charcoal disabled:opacity-60"
+            >
+              {backingUp ? "Creating Backup..." : "Backup Now"}
+            </button>
+          </div>
+          <p className="text-ash">
+            Stored strictly outside public web directories (`data/backups/`, gitignored). Use{" "}
+            <strong className="text-cream">Export JSON Database Backup</strong> above for off-site recovery archives.
+          </p>
+          {backups.length === 0 ? (
+            <p className="border border-cream/10 bg-charcoal px-3 py-2 font-mono text-[11px] text-ash">
+              No private server snapshots yet. Click &ldquo;Backup Now&rdquo; to generate the first snapshot.
+            </p>
+          ) : (
+            <ul className="max-h-44 space-y-1.5 overflow-y-auto border border-cream/10 bg-charcoal p-3 font-mono text-[11px] text-cream/85">
+              {backups.map((b) => (
+                <li key={b} className="flex items-center justify-between gap-2">
+                  <span className="truncate">{b}</span>
+                  <span className="shrink-0 text-sage">Verified JSON</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="space-y-4 border border-cream/15 bg-charcoal-deep p-6 text-xs">
+          <h2 className="inline-flex items-center gap-2 font-mono uppercase tracking-wider text-earth-light">
+            <Receipt className="h-3.5 w-3.5" /> Payment Orders &amp; Sandbox Audit Log
+          </h2>
+          {paymentOrders.length === 0 ? (
+            <p className="border border-cream/10 bg-charcoal px-3 py-2 font-mono text-[11px] text-ash">
+              No payment orders recorded yet. Checkout runs in Sandbox mode with INR accounting base.
+            </p>
+          ) : (
+            <div className="max-h-52 space-y-2 overflow-y-auto">
+              {paymentOrders.map((po) => (
+                <div
+                  key={po.order_code}
+                  className="flex flex-wrap items-center justify-between gap-2 border border-cream/10 bg-charcoal px-3 py-2"
+                >
+                  <div>
+                    <div className="font-mono font-semibold text-cream">{po.order_code}</div>
+                    <div className="text-[11px] text-ash">
+                      {po.package_name} · Base INR ₹{Number(po.base_amount_inr).toLocaleString("en-IN")}
+                    </div>
+                  </div>
+                  <div className="text-right font-mono text-[11px]">
+                    <div className="text-sage">
+                      {po.gateway.toUpperCase()} ({po.gateway_mode})
+                    </div>
+                    <div
+                      className={
+                        po.status === "paid"
+                          ? "text-sage"
+                          : po.status === "failed"
+                            ? "text-red-400"
+                            : "text-ash"
+                      }
+                    >
+                      {po.status.toUpperCase()}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

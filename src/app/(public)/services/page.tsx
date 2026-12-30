@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { PriceRangeDisplay } from "@/components/public/PriceRangeDisplay";
 import { AGENCY_SERVICES, SEO_LANDING_PAGES } from "@/lib/constants/services";
 
 export const metadata: Metadata = {
@@ -95,20 +96,29 @@ export default function ServicesPage() {
                       {svc.description}
                     </p>
 
+                    <div className="mt-5 border-t border-current/10 pt-4">
+                      <PriceRangeDisplay
+                        minInr={svc.baseInrMin}
+                        maxInr={svc.baseInrMax}
+                        compact
+                        variant={isAlt ? "light" : "dark"}
+                      />
+                    </div>
+
                     <div className="mt-6 flex flex-wrap gap-3">
                       <Link
                         href={`/contact?type=${encodeURIComponent(svc.title)}`}
-                        className={`inline-flex items-center gap-2 px-5 py-3 font-mono text-xs uppercase tracking-[0.16em] transition-colors ${
+                        className={`inline-flex min-h-[44px] items-center gap-2 px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] transition-colors ${
                           isAlt
                             ? "bg-charcoal text-cream hover:bg-earth"
                             : "bg-sage text-charcoal hover:bg-cream"
                         }`}
                       >
-                        Request Quote <ArrowRight className="h-3.5 w-3.5" />
+                        Start Your Project <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                       <Link
                         href={`/services/${svc.slug}`}
-                        className={`inline-flex items-center gap-2 border px-4 py-3 font-mono text-xs uppercase tracking-[0.16em] ${
+                        className={`inline-flex min-h-[44px] items-center gap-2 border px-4 py-3 font-mono text-xs uppercase tracking-[0.16em] ${
                           isAlt
                             ? "border-charcoal/30 text-charcoal hover:border-charcoal"
                             : "border-cream/25 text-cream hover:border-sage"

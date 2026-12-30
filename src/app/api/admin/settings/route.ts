@@ -1,5 +1,7 @@
+import fs from "node:fs";
 import { NextResponse, type NextRequest } from "next/server";
 import { getAdminSession } from "@/lib/auth/session";
+import { createDatabaseBackup, getPrivateBackupDir } from "@/lib/db/backup";
 import { getDb } from "@/lib/db/client";
 import { hashPassword, verifyPassword } from "@/lib/db/seed";
 
@@ -36,11 +38,26 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  const [settingsRows, notifications, session] = await Promise.all([
+  const [settingsRows, notifications, session, paymentOrders] = await Promise.all([
     db.queryAll<{ key: string; value: string }>("SELECT key, value FROM agency_settings"),
     db.queryAll("SELECT * FROM admin_notifications ORDER BY created_at DESC LIMIT 30"),
     getAdminSession(),
+    db.queryAll("SELECT order_code, package_name, base_amount_inr, transaction_currency, transaction_amount, gateway, gateway_mode, status, created_at FROM payment_orders ORDER BY created_at DESC LIMIT 20"),
   ]);
+
+  let backups: string[] = [];
+  try {
+    const dir = getPrivateBackupDir();
+    if (fs.existsSync(dir)) {
+      backups = fs
+        .readdirSync(dir)
+        .filter((f) => f.startsWith("valence-backup-") && f.endsWith(".json"))
+        .sort()
+        .reverse();
+    }
+  } catch {
+    backups = [];
+  }
 
   const settings: Record<string, string> = {};
   for (const row of settingsRows) settings[row.key] = row.value;
@@ -50,6 +67,8 @@ export async function GET(req: NextRequest) {
     notifications,
     admin: session,
     dbDialect: db.dialect,
+    backups,
+    paymentOrders,
   });
 }
 
@@ -77,6 +96,11 @@ export async function POST(req: NextRequest) {
       }
     }
     return NextResponse.json({ ok: true });
+  }
+
+  if (body.action === "create_backup") {
+    const backup = await createDatabaseBackup(db);
+    return NextResponse.json({ ok: true, fileName: backup.fileName, counts: backup.counts });
   }
 
   if (body.action === "mark_notifications_read") {

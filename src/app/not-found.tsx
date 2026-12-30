@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Compass, Mail, Phone } from "lucide-react";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { STUDIO_CONTACT, formatTelHref } from "@/lib/constants/contact";
 
 export default function NotFoundPage() {
@@ -15,9 +16,7 @@ export default function NotFoundPage() {
             href="/"
             className="group inline-flex items-center gap-3 text-cream transition-opacity hover:opacity-90"
           >
-            <span className="flex h-9 w-9 items-center justify-center border border-earth bg-charcoal-deep font-display text-sm font-bold tracking-wider text-cream transition-colors group-hover:border-sage">
-              VA
-            </span>
+            <BrandMark className="h-9 w-9" />
             <div className="leading-none">
               <span className="block font-display text-sm font-bold uppercase tracking-[0.2em]">
                 Valence Atelier
@@ -105,6 +104,14 @@ export default function NotFoundPage() {
                 className="inline-flex items-center gap-2 text-cream hover:text-sage"
               >
                 <Phone className="h-3.5 w-3.5 text-sage" /> {phone}
+              </a>
+              <a
+                href={STUDIO_CONTACT.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-earth-light hover:text-sage"
+              >
+                Instagram (@valence.digital_)
               </a>
             </div>
           </div>

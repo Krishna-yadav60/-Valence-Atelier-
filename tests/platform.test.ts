@@ -22,8 +22,22 @@ import {
   parseLeadImportCsv,
 } from "../src/lib/engines/linkedin-compliance";
 import { generateOutreachDraft, sendTransactionalEmail } from "../src/lib/engines/outreach";
+import { COUNTRIES_195, SOVEREIGN_CURRENCIES, findCountryByAlpha2 } from "../src/lib/constants/countries-195";
+import {
+  DEFAULT_COUNTRY,
+  DEFAULT_CURRENCY,
+  DEFAULT_CURRENCY_SYMBOL,
+  DEFAULT_LOCALE,
+  formatInr,
+} from "../src/lib/constants/currency-config";
+import { WORLD_COUNTRIES, WORLD_CURRENCIES } from "../src/lib/constants/world-data";
+import { createDatabaseBackup, restoreDatabaseBackup } from "../src/lib/db/backup";
+import { createPaymentOrder, verifyAndRecordPayment } from "../src/lib/engines/payments";
 import { getApiIntegrationsMetadata } from "../src/lib/integrations/registry";
+import { isSameOriginRequest } from "../src/lib/security/csrf";
 import { normalizeAndValidatePublicUrl } from "../src/lib/security/url-guard";
+import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js";
+import type { NextRequest } from "next/server";
 
 test("Database initializes schema, seeds admin and demo portfolio concepts cleanly", async () => {
   const db = await getDb();
@@ -202,6 +216,202 @@ test("API integration registry documents free-tier, Bing retirement, LinkedIn po
   assert.equal(bing?.category, "research_only");
   assert.equal(li?.category, "linkedin");
   assert.equal(yelp?.category, "research_only");
+});
+
+test("World dataset and 195-country UN registry pass complete programmatic validation", () => {
+  assert.ok(WORLD_COUNTRIES.length >= 240);
+  assert.ok(WORLD_CURRENCIES.length >= 150);
+
+  // Permanent INR base defaults
+  assert.equal(DEFAULT_COUNTRY, "IN");
+  assert.equal(DEFAULT_CURRENCY, "INR");
+  assert.equal(DEFAULT_CURRENCY_SYMBOL, "₹");
+  assert.equal(DEFAULT_LOCALE, "en-IN");
+  assert.equal(formatInr(150000), "₹1,50,000");
+
+  // Exact 195 sovereign states (193 UN members + Holy See VA + State of Palestine PS)
+  assert.equal(COUNTRIES_195.length, 195);
+  assert.ok(SOVEREIGN_CURRENCIES.length >= 140);
+
+  const seenAlpha2 = new Set<string>();
+  const seenAlpha3 = new Set<string>();
+  const seenNames = new Set<string>();
+
+  for (const country of COUNTRIES_195) {
+    assert.ok(country.name.length >= 2, `Invalid name for ${country.alpha2}`);
+    assert.equal(country.alpha2.length, 2, `Invalid alpha2 for ${country.name}`);
+    assert.equal(country.alpha3.length, 3, `Invalid alpha3 for ${country.name}`);
+    assert.ok(!seenAlpha2.has(country.alpha2), `Duplicate alpha2: ${country.alpha2}`);
+    assert.ok(!seenAlpha3.has(country.alpha3), `Duplicate alpha3: ${country.alpha3}`);
+    assert.ok(!seenNames.has(country.name), `Duplicate name: ${country.name}`);
+    seenAlpha2.add(country.alpha2);
+    seenAlpha3.add(country.alpha3);
+    seenNames.add(country.name);
+
+    assert.ok(country.flag.length >= 2, `Missing flag on ${country.alpha2}`);
+    assert.match(country.currencyCode, /^[A-Z]{3}$/, `Invalid currency code on ${country.alpha2}`);
+    assert.ok(country.currencyName.length >= 2, `Missing currency name on ${country.alpha2}`);
+    assert.ok(country.currencySymbol.length >= 1, `Missing symbol on ${country.alpha2}`);
+    assert.ok([0, 2, 3].includes(country.currencyDecimals), `Unexpected decimals on ${country.alpha2}`);
+    assert.match(country.callingCode, /^\+\d{1,5}$/, `Invalid calling code on ${country.alpha2}`);
+  }
+
+  // Verify Holy See & State of Palestine + representative multi-continent spot checks
+  assert.equal(findCountryByAlpha2("VA")?.currencyCode, "EUR");
+  assert.ok(findCountryByAlpha2("PS"));
+  assert.equal(findCountryByAlpha2("IN")?.currencyCode, "INR");
+  assert.equal(findCountryByAlpha2("US")?.currencyCode, "USD");
+  assert.equal(findCountryByAlpha2("GB")?.currencyCode, "GBP");
+  assert.equal(findCountryByAlpha2("AE")?.currencyCode, "AED");
+  assert.equal(findCountryByAlpha2("DE")?.currencyCode, "EUR");
+  assert.equal(findCountryByAlpha2("JP")?.currencyDecimals, 0);
+  assert.equal(findCountryByAlpha2("CH")?.currencyCode, "CHF");
+  assert.equal(findCountryByAlpha2("SG")?.currencyCode, "SGD");
+  // Shared & dual currency sovereignty cases
+  assert.equal(findCountryByAlpha2("EC")?.currencyCode, "USD");
+  assert.ok(findCountryByAlpha2("PA")?.secondaryCurrencies?.includes("USD"));
+});
+
+test("International phone validation verifies India, US, UK, UAE, Germany and rejects malformed numbers", () => {
+  const validCases: Array<[string, CountryCode]> = [
+    ["+91 8052289204", "IN"],
+    ["+1 415 555 2671", "US"],
+    ["+44 20 7946 0958", "GB"],
+    ["+971 50 123 4567", "AE"],
+    ["+49 30 123456", "DE"],
+  ];
+  for (const [phone, country] of validCases) {
+    const parsed = parsePhoneNumberFromString(phone, country);
+    assert.ok(parsed?.isValid(), `Expected ${phone} to validate for ${country}`);
+  }
+
+  const invalid = parsePhoneNumberFromString("+91 123", "IN");
+  assert.equal(Boolean(invalid?.isValid()), false);
+});
+
+test("Payment sandbox enforces server-side INR pricing, signature verification, fail handling, and duplicate guard", async () => {
+  const db = await getDb();
+  const idemKey = `test_idem_${Date.now()}`;
+
+  const created = await createPaymentOrder(db, {
+    packageId: "pkg-audit-speed",
+    customerName: "Ananya Sharma",
+    customerEmail: "ananya@example.com",
+    customerPhone: "+918052289204",
+    countryAlpha2: "IN",
+    requestedCurrency: "INR",
+    gateway: "razorpay",
+    idempotencyKey: idemKey,
+  });
+
+  assert.equal(created.baseAmountInr, 25000);
+  assert.equal(created.transactionCurrency, "INR");
+  assert.equal(created.transactionAmount, 25000);
+  assert.equal(created.gatewayMode, "sandbox_simulation");
+  assert.ok(created.sandboxTestToken);
+
+  // Idempotent duplicate order creation returns the same order
+  const duplicateCreate = await createPaymentOrder(db, {
+    packageId: "pkg-audit-speed",
+    customerName: "Ananya Sharma",
+    customerEmail: "ananya@example.com",
+    customerPhone: "+918052289204",
+    countryAlpha2: "IN",
+    requestedCurrency: "INR",
+    gateway: "razorpay",
+    idempotencyKey: idemKey,
+  });
+  assert.equal(duplicateCreate.orderId, created.orderId);
+  assert.equal(duplicateCreate.reusedExisting, true);
+
+  // Tampered HMAC signature MUST be rejected with 403
+  const tampered = await verifyAndRecordPayment(db, {
+    orderId: created.orderId,
+    outcome: "authorize",
+    gatewayPaymentId: `sim_pay_${created.orderCode}`,
+    signature: "0".repeat(64),
+  });
+  assert.equal(tampered.ok, false);
+  assert.equal(tampered.statusCode, 403);
+
+  // Valid signature marks order paid and emits receipt
+  const paid = await verifyAndRecordPayment(db, {
+    orderId: created.orderId,
+    outcome: "authorize",
+    gatewayPaymentId: `sim_pay_${created.orderCode}`,
+    signature: created.sandboxTestToken,
+  });
+  assert.equal(paid.ok, true);
+  assert.equal(paid.status, "paid");
+  assert.match(paid.receiptCode || "", /^VA-REC-\d{4}-\d{4}$/);
+
+  // Re-submitting verify after paid must be blocked as duplicate prevented
+  const dupPay = await verifyAndRecordPayment(db, {
+    orderId: created.orderId,
+    outcome: "authorize",
+    gatewayPaymentId: `sim_pay_${created.orderCode}`,
+    signature: created.sandboxTestToken,
+  });
+  assert.equal(dupPay.duplicatePrevented, true);
+});
+
+test("Private database backup creation and restore test recovers deleted records cleanly", async () => {
+  const db = await getDb();
+  const backupDir = path.resolve(process.cwd(), "data", "test-backups");
+  fs.rmSync(backupDir, { recursive: true, force: true });
+
+  const now = new Date().toISOString();
+  await db.execute(
+    `INSERT INTO inquiries (id, inquiry_code, full_name, business_name, email, country, phone, project_type, requirements, budget_range, currency, timeline, additional_info, created_at, updated_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
+    [
+      "inq_backup_test",
+      "VA-2026-9999",
+      "Backup Recovery Test",
+      "Recovery Labs",
+      "recovery@example.com",
+      "India",
+      "+918052289204",
+      "Website Development",
+      "Backup test requirement description",
+      "₹1.2L–₹3.5L",
+      "INR",
+      "4–8 weeks",
+      "",
+      now,
+      now,
+    ]
+  );
+
+  const backup = await createDatabaseBackup(db, { backupDir, maxRetained: 3 });
+  assert.ok(fs.existsSync(backup.filePath));
+  assert.ok((backup.counts.inquiries || 0) >= 1);
+
+  await db.execute("DELETE FROM inquiries WHERE id = $1", ["inq_backup_test"]);
+  const afterDelete = await db.queryOne("SELECT id FROM inquiries WHERE id = $1", [
+    "inq_backup_test",
+  ]);
+  assert.equal(afterDelete, null);
+
+  await restoreDatabaseBackup(db, backup.filePath);
+  const afterRestore = await db.queryOne<{ full_name: string }>(
+    "SELECT full_name FROM inquiries WHERE id = $1",
+    ["inq_backup_test"]
+  );
+  assert.equal(afterRestore?.full_name, "Backup Recovery Test");
+
+  fs.rmSync(backupDir, { recursive: true, force: true });
+});
+
+test("CSRF origin checker permits same-origin requests and blocks mismatched external origins", () => {
+  const mkReq = (origin: string | null, host: string): NextRequest =>
+    ({
+      headers: new Headers(origin ? { origin, host } : { host }),
+    }) as unknown as NextRequest;
+
+  assert.equal(isSameOriginRequest(mkReq("https://valenceatelier.com", "valenceatelier.com")), true);
+  assert.equal(isSameOriginRequest(mkReq("http://127.0.0.1:3105", "127.0.0.1:3105")), true);
+  assert.equal(isSameOriginRequest(mkReq("https://evil.example", "valenceatelier.com")), false);
 });
 
 test.after(() => {

@@ -160,7 +160,6 @@ export async function ensureSeedData(db: DbClient): Promise<void> {
   );
   if (!existingAdmin) {
     if (!configuredEmail) {
-      // Only create an unguessable isolated record if ADMIN_EMAIL is not provided
       const fallbackPass = crypto.randomBytes(24).toString("hex");
       await db.execute(
         `INSERT INTO admin_users (id, email, name, password_hash, role, created_at, updated_at)
@@ -192,7 +191,6 @@ export async function ensureSeedData(db: DbClient): Promise<void> {
       );
     }
   } else if (configuredEmail && existingAdmin.email !== configuredEmail) {
-    // Migrate primary admin email (and initial password if supplied) when server env updates
     if (configuredPassword) {
       await db.execute(
         "UPDATE admin_users SET email = $1, password_hash = $2, updated_at = $3 WHERE id = $4",
@@ -256,7 +254,7 @@ export async function ensureSeedData(db: DbClient): Promise<void> {
     agency_tagline: "Your vision. Our creativity. Technology built around your business.",
     contact_email: defaultEmail,
     whatsapp_number: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "",
-    default_currency: "USD",
+    default_currency: "INR",
     email_provider: "auto",
     notify_min_lead_score: "75",
     scheduler_enabled: "true",
@@ -276,6 +274,11 @@ export async function ensureSeedData(db: DbClient): Promise<void> {
       await db.execute(
         "UPDATE agency_settings SET value = $1, updated_at = $2 WHERE key = $3",
         [value, now, key]
+      );
+    } else if (key === "default_currency" && existing.value === "USD") {
+      await db.execute(
+        "UPDATE agency_settings SET value = $1, updated_at = $2 WHERE key = $3",
+        ["INR", now, key]
       );
     }
   }

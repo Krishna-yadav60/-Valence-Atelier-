@@ -2,15 +2,18 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { hasAnalyticsConsent } from "@/lib/analytics/ga4";
 
 export function PageTracker() {
   const pathname = usePathname();
 
   useEffect(() => {
     if (!pathname || pathname.startsWith("/admin")) return;
+    if (!hasAnalyticsConsent()) return;
 
     // Defer beacon so telemetry never competes with page navigation
     const timer = setTimeout(() => {
+      if (!hasAnalyticsConsent()) return;
       const payload = JSON.stringify({
         eventType: "page_view",
         path: pathname,

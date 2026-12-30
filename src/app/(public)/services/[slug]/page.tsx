@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { PriceRangeDisplay } from "@/components/public/PriceRangeDisplay";
 import { AGENCY_SERVICES, SEO_LANDING_PAGES } from "@/lib/constants/services";
 
 export async function generateStaticParams() {
@@ -201,22 +202,29 @@ export default async function ServiceOrMarketDetailPage({
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-6 border border-sage/40 bg-charcoal-deep p-8">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-sage">
-              Preliminary Range (USD)
-            </p>
-            <p className="mt-1 font-display text-2xl font-bold">
-              ${service!.baseUsdMin.toLocaleString()} – ${service!.baseUsdMax.toLocaleString()}
-            </p>
+            <PriceRangeDisplay
+              minInr={service!.baseInrMin}
+              maxInr={service!.baseInrMax}
+              label="Preliminary Range"
+            />
             <p className="mt-1 text-xs text-ash">
-              Supported in USD, GBP, EUR, CAD, AUD, AED, and SGD.
+              Valence Atelier quotes &amp; invoices in INR (₹) by default; 195-market live FX equivalents supported.
             </p>
           </div>
-          <Link
-            href={`/contact?type=${encodeURIComponent(service!.title)}`}
-            className="inline-flex items-center gap-3 bg-sage px-7 py-4 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-charcoal transition-colors hover:bg-cream"
-          >
-            Request Custom Proposal <ArrowRight className="h-4 w-4" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href={`/contact?type=${encodeURIComponent(service!.title)}`}
+              className="inline-flex min-h-[44px] items-center gap-3 bg-sage px-7 py-4 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-charcoal transition-colors hover:bg-cream"
+            >
+              Start Your Project <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/checkout"
+              className="inline-flex min-h-[44px] items-center border border-earth/50 px-5 py-4 font-mono text-xs uppercase tracking-[0.16em] text-cream transition-colors hover:border-sage hover:text-sage"
+            >
+              Book Sprint / Deposit
+            </Link>
+          </div>
         </div>
       </div>
     </div>

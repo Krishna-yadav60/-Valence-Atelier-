@@ -5,7 +5,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const now = new Date();
 
-  const staticRoutes = ["", "/services", "/work", "/about", "/contact"].map((route) => ({
+  const staticRoutes = [
+    "",
+    "/services",
+    "/work",
+    "/about",
+    "/contact",
+    "/checkout",
+    "/privacy-policy",
+    "/terms-and-conditions",
+  ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: now,
     changeFrequency: "weekly" as const,

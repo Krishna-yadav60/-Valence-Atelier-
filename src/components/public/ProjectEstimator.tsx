@@ -2,25 +2,29 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Calculator, Info } from "lucide-react";
-import { GLOBAL_MARKETS } from "@/lib/constants/markets";
+import { ArrowRight, Calculator, Info, RotateCcw } from "lucide-react";
+import { useLocaleCurrency } from "@/components/i18n/LocaleCurrencyContext";
+import { SOVEREIGN_CURRENCIES } from "@/lib/constants/countries-195";
+import { DEFAULT_CURRENCY, formatInr } from "@/lib/constants/currency-config";
+import { formatCurrencyAmount, roundCurrencyAmount } from "@/lib/engines/fx";
 
+// Permanent base prices stored in INR (₹)
 const CATEGORIES = [
-  { id: "Custom Business Website", baseMin: 4500, baseMax: 9500, weeks: 4 },
-  { id: "E-commerce Platform", baseMin: 8000, baseMax: 16500, weeks: 7 },
-  { id: "Custom Web Application", baseMin: 12000, baseMax: 26000, weeks: 9 },
-  { id: "Mobile App (iOS & Android)", baseMin: 15000, baseMax: 34000, weeks: 12 },
-  { id: "SaaS Product", baseMin: 18000, baseMax: 42000, weeks: 14 },
-  { id: "AI & Business Automation", baseMin: 7500, baseMax: 19000, weeks: 6 },
+  { id: "Website Development", baseInrMin: 120000, baseInrMax: 350000, weeks: 4 },
+  { id: "E-commerce Development", baseInrMin: 220000, baseInrMax: 650000, weeks: 7 },
+  { id: "Web Application Development", baseInrMin: 320000, baseInrMax: 950000, weeks: 9 },
+  { id: "Mobile Application Development", baseInrMin: 420000, baseInrMax: 1200000, weeks: 12 },
+  { id: "SaaS Development", baseInrMin: 500000, baseInrMax: 1600000, weeks: 14 },
+  { id: "Business Automation", baseInrMin: 180000, baseInrMax: 580000, weeks: 6 },
 ];
 
 const FEATURE_OPTIONS = [
-  { id: "3d-motion", label: "Interactive 3D & GSAP Choreography", costUsd: 2400, weeks: 1.5 },
-  { id: "multi-currency", label: "Multi-Currency & International Tax", costUsd: 1800, weeks: 1 },
-  { id: "auth-rbac", label: "User Accounts & Role Permissions", costUsd: 2200, weeks: 1.5 },
-  { id: "ai-workflows", label: "AI Copilot / LLM Integration", costUsd: 3200, weeks: 2 },
-  { id: "admin-portal", label: "Custom Admin & Analytics Portal", costUsd: 2800, weeks: 2 },
-  { id: "crm-sync", label: "CRM / ERP / Payment Webhooks", costUsd: 1600, weeks: 1 },
+  { id: "3d-motion", label: "Interactive 3D & GSAP Choreography", costInr: 65000, weeks: 1.5 },
+  { id: "multi-currency", label: "Multi-Currency & International Tax", costInr: 50000, weeks: 1 },
+  { id: "auth-rbac", label: "User Accounts & Role Permissions", costInr: 60000, weeks: 1.5 },
+  { id: "ai-workflows", label: "AI Copilot / LLM Integration", costInr: 90000, weeks: 2 },
+  { id: "admin-portal", label: "Custom Admin & Analytics Portal", costInr: 75000, weeks: 2 },
+  { id: "crm-sync", label: "CRM / ERP / Payment Webhooks", costInr: 45000, weeks: 1 },
 ];
 
 const PAGE_SCALES = [
@@ -37,9 +41,9 @@ const DESIGN_LEVELS = [
 ];
 
 const INTEGRATION_TIERS = [
-  { label: "Standalone (0)", costUsd: 0 },
-  { label: "Connected (1–2 APIs)", costUsd: 1500 },
-  { label: "Orchestrated (3+ APIs)", costUsd: 3800 },
+  { label: "Standalone (0)", costInr: 0 },
+  { label: "Connected (1–2 APIs)", costInr: 40000 },
+  { label: "Orchestrated (3+ APIs)", costInr: 95000 },
 ];
 
 const TIMELINES = [
@@ -49,27 +53,25 @@ const TIMELINES = [
 ];
 
 export function ProjectEstimator() {
+  const { currencyCode, setCurrencyCodeOnly, resetToInr, fx } = useLocaleCurrency();
+
   const [categoryIdx, setCategoryIdx] = useState(0);
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>(["3d-motion"]);
   const [pageIdx, setPageIdx] = useState(1);
   const [designIdx, setDesignIdx] = useState(1);
   const [integrationIdx, setIntegrationIdx] = useState(1);
   const [timelineIdx, setTimelineIdx] = useState(0);
-  const [currencyCode, setCurrencyCode] = useState("USD");
-
-  const market =
-    GLOBAL_MARKETS.find((m) => m.currency === currencyCode) || GLOBAL_MARKETS[0];
 
   const estimate = useMemo(() => {
     const cat = CATEGORIES[categoryIdx];
     const pageMult = PAGE_SCALES[pageIdx].multiplier;
     const designMult = DESIGN_LEVELS[designIdx].multiplier;
-    const intCost = INTEGRATION_TIERS[integrationIdx].costUsd;
+    const intCost = INTEGRATION_TIERS[integrationIdx].costInr;
     const timeline = TIMELINES[timelineIdx];
 
     const featureCost = selectedFeatures.reduce((acc, id) => {
       const f = FEATURE_OPTIONS.find((item) => item.id === id);
-      return acc + (f?.costUsd || 0);
+      return acc + (f?.costInr || 0);
     }, 0);
 
     const featureWeeks = selectedFeatures.reduce((acc, id) => {
@@ -77,28 +79,50 @@ export function ProjectEstimator() {
       return acc + (f?.weeks || 0);
     }, 0);
 
-    const usdMin = Math.round(
-      (cat.baseMin * pageMult * designMult + featureCost + intCost) *
-        timeline.multiplier
-    );
-    const usdMax = Math.round(
-      (cat.baseMax * pageMult * designMult + featureCost * 1.25 + intCost * 1.2) *
-        timeline.multiplier
-    );
+    const inrMin =
+      Math.round(
+        ((cat.baseInrMin * pageMult * designMult + featureCost + intCost) *
+          timeline.multiplier) /
+          5000
+      ) * 5000;
+    const inrMax =
+      Math.round(
+        ((cat.baseInrMax * pageMult * designMult + featureCost * 1.25 + intCost * 1.2) *
+          timeline.multiplier) /
+          5000
+      ) * 5000;
 
-    const localMin = Math.round((usdMin * market.fxFromUsd) / 100) * 100;
-    const localMax = Math.round((usdMax * market.fxFromUsd) / 100) * 100;
     const estWeeks = Math.max(
       2,
       Math.round((cat.weeks * pageMult * 0.85 + featureWeeks) * timeline.weekFactor)
     );
 
+    const baseInrFormatted = `${formatInr(inrMin)} – ${formatInr(inrMax)}`;
+    let displayRange = baseInrFormatted;
+    let convertedRange: string | null = null;
+
+    if (currencyCode !== DEFAULT_CURRENCY) {
+      const rate = fx.rates[currencyCode];
+      if (fx.available && typeof rate === "number" && rate > 0) {
+        const cMin = roundCurrencyAmount(inrMin * rate, 0);
+        const cMax = roundCurrencyAmount(inrMax * rate, 0);
+        convertedRange = `${formatCurrencyAmount(
+          cMin,
+          currencyCode,
+          0
+        )} – ${formatCurrencyAmount(cMax, currencyCode, 0)}`;
+        displayRange = convertedRange;
+      }
+    }
+
     return {
-      localMin,
-      localMax,
+      inrMin,
+      inrMax,
       estWeeks,
       category: cat.id,
-      formattedRange: `${market.currencySymbol}${localMin.toLocaleString()} – ${market.currencySymbol}${localMax.toLocaleString()}`,
+      baseInrFormatted,
+      convertedRange,
+      displayRange,
     };
   }, [
     categoryIdx,
@@ -107,28 +131,20 @@ export function ProjectEstimator() {
     designIdx,
     integrationIdx,
     timelineIdx,
-    market,
+    currencyCode,
+    fx,
   ]);
 
   const toggleFeature = (id: string) => {
     setSelectedFeatures((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
-    fetch("/api/analytics/track", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        eventType: "estimator_calculated",
-        path: "/estimator",
-        metadata: { category: estimate.category, currency: currencyCode },
-      }),
-    }).catch(() => {});
   };
 
   const contactHref = `/contact?type=${encodeURIComponent(
     estimate.category
-  )}&budget=${encodeURIComponent(estimate.formattedRange)}&currency=${encodeURIComponent(
-    currencyCode
+  )}&budget=${encodeURIComponent(estimate.displayRange)}&currency=${encodeURIComponent(
+    estimate.convertedRange ? currencyCode : DEFAULT_CURRENCY
   )}&timeline=${encodeURIComponent(`~${estimate.estWeeks} weeks`)}`;
 
   return (
@@ -144,14 +160,14 @@ export function ProjectEstimator() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-xs uppercase tracking-wider text-ash">
-            Currency:
+            Display Currency:
           </span>
-          {["USD", "GBP", "EUR", "CAD", "AUD", "AED", "SGD"].map((curr) => (
+          {["INR", "USD", "GBP", "EUR", "AED", "CAD", "AUD", "SGD"].map((curr) => (
             <button
               key={curr}
               type="button"
-              onClick={() => setCurrencyCode(curr)}
-              className={`px-2.5 py-1 font-mono text-xs transition-colors ${
+              onClick={() => setCurrencyCodeOnly(curr)}
+              className={`min-h-[34px] px-2.5 py-1 font-mono text-xs transition-colors ${
                 currencyCode === curr
                   ? "bg-sage text-charcoal font-medium"
                   : "border border-cream/15 text-cream/75 hover:border-cream/40"
@@ -160,38 +176,60 @@ export function ProjectEstimator() {
               {curr}
             </button>
           ))}
+          <select
+            aria-label="All Sovereign Currencies"
+            value={currencyCode}
+            onChange={(e) => setCurrencyCodeOnly(e.target.value)}
+            className="min-h-[34px] w-full max-w-full border border-cream/20 bg-charcoal px-2.5 py-1 font-mono text-xs text-cream focus:border-sage focus:outline-none sm:w-auto"
+          >
+            {SOVEREIGN_CURRENCIES.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.code} — {c.name} ({c.symbol})
+              </option>
+            ))}
+          </select>
+          {currencyCode !== DEFAULT_CURRENCY && (
+            <button
+              type="button"
+              onClick={resetToInr}
+              title="Reset to INR (₹)"
+              className="inline-flex min-h-[34px] items-center gap-1 border border-earth/50 px-2.5 py-1 font-mono text-[11px] text-earth-light hover:border-sage hover:text-sage"
+            >
+              <RotateCcw className="h-3 w-3" /> INR
+            </button>
+          )}
         </div>
       </div>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-12">
-        <div className="space-y-7 lg:col-span-7">
+      <div className="mt-8 grid gap-8 lg:grid-cols-12">
+        <div className="space-y-6 lg:col-span-7">
           <div>
-            <label className="block font-mono text-xs uppercase tracking-[0.16em] text-ash">
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-ash">
               01 · Project Category
-            </label>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              {CATEGORIES.map((cat, idx) => (
+            </p>
+            <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+              {CATEGORIES.map((c, idx) => (
                 <button
-                  key={cat.id}
+                  key={c.id}
                   type="button"
                   onClick={() => setCategoryIdx(idx)}
-                  className={`border px-4 py-3 text-left text-sm transition-all ${
+                  className={`min-h-[44px] border px-4 py-3 text-left text-sm transition-colors ${
                     categoryIdx === idx
-                      ? "border-sage bg-sage/10 text-cream"
-                      : "border-cream/10 bg-charcoal text-cream/75 hover:border-cream/30"
+                      ? "border-sage bg-sage/10 text-cream font-medium"
+                      : "border-cream/15 bg-charcoal text-cream/70 hover:border-cream/35"
                   }`}
                 >
-                  {cat.id}
+                  {c.id}
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <label className="block font-mono text-xs uppercase tracking-[0.16em] text-ash">
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-ash">
               02 · Required Capabilities
-            </label>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            </p>
+            <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
               {FEATURE_OPTIONS.map((feat) => {
                 const active = selectedFeatures.includes(feat.id);
                 return (
@@ -199,28 +237,32 @@ export function ProjectEstimator() {
                     key={feat.id}
                     type="button"
                     onClick={() => toggleFeature(feat.id)}
-                    className={`border px-4 py-2.5 text-left text-xs transition-all ${
+                    className={`flex min-h-[44px] items-center justify-between border px-3.5 py-2.5 text-left text-xs transition-colors ${
                       active
-                        ? "border-earth-light bg-earth/25 text-cream"
-                        : "border-cream/10 bg-charcoal text-ash hover:border-cream/25 hover:text-cream"
+                        ? "border-earth-light bg-earth/20 text-cream"
+                        : "border-cream/10 bg-charcoal text-ash hover:border-cream/30 hover:text-cream"
                     }`}
                   >
-                    <span className="mr-2 font-mono text-sage">
-                      {active ? "[✓]" : "[ ]"}
+                    <span>{feat.label}</span>
+                    <span className="ml-2 font-mono text-[10px] text-sage">
+                      {active ? "ADDED" : "+"}
                     </span>
-                    {feat.label}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block font-mono text-xs uppercase tracking-[0.16em] text-ash">
-                03 · Pages / Screens
+              <label
+                htmlFor="est-scale"
+                className="block font-mono text-xs uppercase tracking-[0.16em] text-ash"
+              >
+                03 · Pages / Module Scale
               </label>
               <select
+                id="est-scale"
                 value={pageIdx}
                 onChange={(e) => setPageIdx(Number(e.target.value))}
                 className="mt-2 w-full border border-cream/20 bg-charcoal px-3 py-2.5 text-sm text-cream focus:border-sage focus:outline-none"
@@ -234,10 +276,14 @@ export function ProjectEstimator() {
             </div>
 
             <div>
-              <label className="block font-mono text-xs uppercase tracking-[0.16em] text-ash">
-                04 · Design & Motion Tier
+              <label
+                htmlFor="est-design"
+                className="block font-mono text-xs uppercase tracking-[0.16em] text-ash"
+              >
+                04 · Design &amp; Motion Complexity
               </label>
               <select
+                id="est-design"
                 value={designIdx}
                 onChange={(e) => setDesignIdx(Number(e.target.value))}
                 className="mt-2 w-full border border-cream/20 bg-charcoal px-3 py-2.5 text-sm text-cream focus:border-sage focus:outline-none"
@@ -251,10 +297,14 @@ export function ProjectEstimator() {
             </div>
 
             <div>
-              <label className="block font-mono text-xs uppercase tracking-[0.16em] text-ash">
+              <label
+                htmlFor="est-integrations"
+                className="block font-mono text-xs uppercase tracking-[0.16em] text-ash"
+              >
                 05 · External Integrations
               </label>
               <select
+                id="est-integrations"
                 value={integrationIdx}
                 onChange={(e) => setIntegrationIdx(Number(e.target.value))}
                 className="mt-2 w-full border border-cream/20 bg-charcoal px-3 py-2.5 text-sm text-cream focus:border-sage focus:outline-none"
@@ -268,10 +318,14 @@ export function ProjectEstimator() {
             </div>
 
             <div>
-              <label className="block font-mono text-xs uppercase tracking-[0.16em] text-ash">
+              <label
+                htmlFor="est-timeline"
+                className="block font-mono text-xs uppercase tracking-[0.16em] text-ash"
+              >
                 06 · Delivery Cadence
               </label>
               <select
+                id="est-timeline"
                 value={timelineIdx}
                 onChange={(e) => setTimelineIdx(Number(e.target.value))}
                 className="mt-2 w-full border border-cream/20 bg-charcoal px-3 py-2.5 text-sm text-cream focus:border-sage focus:outline-none"
@@ -289,12 +343,34 @@ export function ProjectEstimator() {
         <div className="flex flex-col justify-between border border-earth/40 bg-charcoal p-6 lg:col-span-5">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.18em] text-earth-light">
-              Indicative Investment ({currencyCode})
+              Indicative Investment (Base: INR ₹)
             </p>
-            <div className="mt-3 font-display text-3xl font-bold text-cream md:text-4xl">
-              {estimate.formattedRange}
+            <div className="mt-3 font-display text-2xl font-bold text-cream sm:text-3xl">
+              {estimate.baseInrFormatted}
             </div>
-            <div className="mt-2 font-mono text-xs text-sage">
+
+            {currencyCode !== DEFAULT_CURRENCY && (
+              <div className="mt-2 border-l-2 border-sage pl-3 text-xs">
+                {estimate.convertedRange ? (
+                  <>
+                    <span className="font-mono font-semibold text-sage">
+                      Converted ({currencyCode}): {estimate.convertedRange}
+                    </span>
+                    {fx.rateDate && (
+                      <span className="block font-mono text-[10px] text-ash">
+                        Live FX rate updated: {fx.rateDate}
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <span className="font-mono text-[11px] text-ash">
+                    Live {currencyCode} rate currently unavailable — showing permanent INR base.
+                  </span>
+                )}
+              </div>
+            )}
+
+            <div className="mt-3 font-mono text-xs text-sage">
               Estimated Delivery: ~{estimate.estWeeks} weeks
             </div>
 
@@ -308,7 +384,7 @@ export function ProjectEstimator() {
                 <span>{PAGE_SCALES[pageIdx].label}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-ash">Motion & UI</span>
+                <span className="text-ash">Motion &amp; UI</span>
                 <span>{DESIGN_LEVELS[designIdx].label}</span>
               </div>
               <div className="flex justify-between">
@@ -318,21 +394,26 @@ export function ProjectEstimator() {
             </div>
           </div>
 
-          <div className="mt-8 space-y-4">
+          <div className="mt-8 space-y-3">
             <div className="flex items-start gap-2.5 border border-cream/10 bg-charcoal-deep p-3 text-xs leading-relaxed text-ash">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-earth-light" />
               <span>
-                This estimate is preliminary and indicative only. Your final fixed or
-                milestone quote depends on exact technical requirements, third-party
-                integrations, and discovery scoping.
+                Preliminary estimate only. Final fixed or milestone quotes are accounted in
+                INR (₹) based on discovery scoping.
               </span>
             </div>
 
             <Link
               href={contactHref}
-              className="flex w-full items-center justify-center gap-2 bg-sage px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-charcoal transition-colors hover:bg-cream"
+              className="flex min-h-[46px] w-full items-center justify-center gap-2 bg-sage px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-charcoal transition-colors hover:bg-cream"
             >
-              Carry Estimate to Project Brief <ArrowRight className="h-4 w-4" />
+              Start Your Project <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href={`${contactHref}&consultation=true`}
+              className="flex min-h-[42px] w-full items-center justify-center gap-2 border border-cream/25 px-6 py-3 font-mono text-xs uppercase tracking-[0.16em] text-cream transition-colors hover:border-sage hover:text-sage"
+            >
+              Book a Free Consultation
             </Link>
           </div>
         </div>

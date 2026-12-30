@@ -77,3 +77,15 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* WCAG 2.2 AA accessible keyboard focus indicator */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #899d73;
+  outline-offset: 3px;
+}

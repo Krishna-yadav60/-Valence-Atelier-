@@ -243,6 +243,54 @@ const SCHEMA_STATEMENTS = [
     value TEXT NOT NULL,
     updated_at TEXT NOT NULL
   );`,
+
+  `CREATE TABLE IF NOT EXISTS fx_rates_cache (
+    base_currency TEXT PRIMARY KEY,
+    rates_json TEXT NOT NULL,
+    source TEXT NOT NULL,
+    rate_date TEXT NOT NULL,
+    fetched_at TEXT NOT NULL
+  );`,
+
+  `CREATE TABLE IF NOT EXISTS payment_orders (
+    id TEXT PRIMARY KEY,
+    order_code TEXT UNIQUE NOT NULL,
+    idempotency_key TEXT UNIQUE NOT NULL,
+    package_id TEXT NOT NULL,
+    package_name TEXT NOT NULL,
+    customer_name TEXT NOT NULL,
+    customer_email TEXT NOT NULL,
+    customer_phone TEXT NOT NULL DEFAULT '',
+    country_alpha2 TEXT NOT NULL DEFAULT 'IN',
+    base_currency TEXT NOT NULL DEFAULT 'INR',
+    base_amount_inr INTEGER NOT NULL,
+    transaction_currency TEXT NOT NULL DEFAULT 'INR',
+    transaction_amount DOUBLE PRECISION NOT NULL,
+    exchange_rate DOUBLE PRECISION NOT NULL DEFAULT 1,
+    gateway TEXT NOT NULL,
+    gateway_mode TEXT NOT NULL DEFAULT 'sandbox',
+    gateway_order_id TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'created',
+    metadata_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );`,
+
+  `CREATE TABLE IF NOT EXISTS payment_transactions (
+    id TEXT PRIMARY KEY,
+    order_id TEXT NOT NULL,
+    receipt_code TEXT UNIQUE NOT NULL,
+    gateway TEXT NOT NULL,
+    gateway_payment_id TEXT NOT NULL DEFAULT '',
+    signature_verified INTEGER NOT NULL DEFAULT 0,
+    amount_inr INTEGER NOT NULL,
+    transaction_currency TEXT NOT NULL DEFAULT 'INR',
+    transaction_amount DOUBLE PRECISION NOT NULL,
+    status TEXT NOT NULL,
+    failure_reason TEXT NOT NULL DEFAULT '',
+    raw_payload_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+  );`,
 ];
 
 const MIGRATION_COLUMNS: Array<{ table: string; column: string; def: string }> = [

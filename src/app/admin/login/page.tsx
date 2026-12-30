@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Lock } from "lucide-react";
+import { BrandMark } from "@/components/ui/BrandMark";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -47,9 +48,9 @@ export default function AdminLoginPage() {
             <Link
               href="/"
               title="Return to Valence Atelier Home"
-              className="flex h-10 w-10 items-center justify-center border border-sage/60 bg-charcoal font-display text-xs font-bold text-sage transition-colors hover:bg-sage hover:text-charcoal"
+              className="group inline-flex transition-opacity hover:opacity-90"
             >
-              VA
+              <BrandMark className="h-10 w-10" />
             </Link>
             <div>
               <h1 className="font-display text-xl font-bold">Admin Operations</h1>

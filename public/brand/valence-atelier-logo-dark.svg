@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240" fill="none">
+  <rect width="960" height="240" fill="#090907"/>
+  <rect x="48" y="48" width="144" height="144" fill="#141410" stroke="#6C5636" stroke-width="4"/>
+  <path d="M77 91L101 146L125 91" stroke="#E9E5DC" stroke-width="8" stroke-linecap="butt" stroke-linejoin="miter"/>
+  <path d="M110 150L134 95L158 150" stroke="#E9E5DC" stroke-width="8" stroke-linecap="butt" stroke-linejoin="miter"/>
+  <line x1="99" y1="109" x2="137" y2="128" stroke="#899D73" stroke-width="6"/>
+  <text x="232" y="118" fill="#E9E5DC" font-family="'Syne', 'Arial Black', sans-serif" font-size="44" font-weight="800" letter-spacing="12">VALENCE ATELIER</text>
+  <line x1="234" y1="138" x2="884" y2="138" stroke="#E9E5DC" stroke-opacity="0.18" stroke-width="1.5"/>
+  <text x="234" y="168" fill="#899D73" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="16" font-weight="500" letter-spacing="7">GLOBAL DIGITAL STUDIO · BESPOKE ENGINEERING</text>
+</svg>

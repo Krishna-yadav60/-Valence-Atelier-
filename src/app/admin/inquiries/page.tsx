@@ -1,9 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Inbox } from "lucide-react";
+import { Inbox, Receipt, RefreshCw } from "lucide-react";
 import { FeedbackBanner } from "@/components/ui/FeedbackBanner";
 import type { InquiryRecord } from "@/lib/types";
+
+interface AdminPaymentOrder {
+  id: string;
+  order_code: string;
+  package_name: string;
+  customer_name: string;
+  customer_email: string;
+  customer_phone: string;
+  country_alpha2: string;
+  base_amount_inr: number;
+  transaction_currency: string;
+  transaction_amount: number;
+  gateway: string;
+  gateway_mode: string;
+  status: string;
+  latest_receipt_code?: string | null;
+  created_at: string;
+}
 
 const INQUIRY_STATUSES: InquiryRecord["status"][] = [
   "New",
@@ -16,6 +34,8 @@ const INQUIRY_STATUSES: InquiryRecord["status"][] = [
 
 export default function AdminInquiriesPage() {
   const [inquiries, setInquiries] = useState<InquiryRecord[]>([]);
+  const [paymentOrders, setPaymentOrders] = useState<AdminPaymentOrder[]>([]);
+  const [activeTab, setActiveTab] = useState<"inquiries" | "orders">("inquiries");
   const [selected, setSelected] = useState<InquiryRecord | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
@@ -25,11 +45,12 @@ export default function AdminInquiriesPage() {
       if (res.ok) {
         const d = await res.json();
         setInquiries(d.inquiries || []);
+        setPaymentOrders(d.paymentOrders || []);
       } else {
-        setFeedback({ type: "error", message: "Failed to load inquiries." });
+        setFeedback({ type: "error", message: "Failed to load inquiries and orders." });
       }
     } catch {
-      setFeedback({ type: "error", message: "Network error loading inquiries." });
+      setFeedback({ type: "error", message: "Network error loading inquiries and orders." });
     }
   };
 
@@ -62,13 +83,47 @@ export default function AdminInquiriesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-cream/10 pb-5">
-        <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-sage">
-          <Inbox className="h-4 w-4" /> Inbound Client Briefs
-        </p>
-        <h1 className="mt-1 font-display text-2xl font-bold text-cream">
-          Project Inquiries
-        </h1>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-cream/10 pb-5">
+        <div>
+          <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-sage">
+            <Inbox className="h-4 w-4" /> Inbound Client Briefs &amp; Orders
+          </p>
+          <h1 className="mt-1 font-display text-2xl font-bold text-cream">
+            Project Inquiries &amp; Orders
+          </h1>
+        </div>
+        <button
+          type="button"
+          onClick={load}
+          className="inline-flex min-h-[40px] items-center gap-2 border border-cream/20 px-4 py-2 font-mono text-xs uppercase tracking-wider text-cream hover:border-sage hover:text-sage"
+        >
+          <RefreshCw className="h-3.5 w-3.5" /> Refresh
+        </button>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setActiveTab("inquiries")}
+          className={`inline-flex min-h-[42px] items-center gap-2 border px-4 py-2 font-mono text-xs uppercase tracking-wider transition-colors ${
+            activeTab === "inquiries"
+              ? "border-sage bg-sage text-charcoal font-semibold"
+              : "border-cream/20 text-cream/80 hover:border-sage"
+          }`}
+        >
+          <Inbox className="h-3.5 w-3.5" /> Project Briefs ({inquiries.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("orders")}
+          className={`inline-flex min-h-[42px] items-center gap-2 border px-4 py-2 font-mono text-xs uppercase tracking-wider transition-colors ${
+            activeTab === "orders"
+              ? "border-sage bg-sage text-charcoal font-semibold"
+              : "border-cream/20 text-cream/80 hover:border-sage"
+          }`}
+        >
+          <Receipt className="h-3.5 w-3.5" /> Payment Orders ({paymentOrders.length})
+        </button>
       </div>
 
       {feedback && (
@@ -79,7 +134,92 @@ export default function AdminInquiriesPage() {
         />
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      {activeTab === "orders" ? (
+        <div className="space-y-3">
+          {paymentOrders.length === 0 ? (
+            <div className="border border-dashed border-cream/15 p-8 text-center text-xs text-ash">
+              No milestone or audit orders have been placed yet. Test checkout at{" "}
+              <a href="/checkout" className="text-sage underline">
+                /checkout
+              </a>
+              .
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
+              {paymentOrders.map((ord) => (
+                <article
+                  key={ord.id}
+                  className="space-y-3 border border-cream/15 bg-charcoal-deep p-5 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cream/10 pb-3">
+                    <span className="font-mono font-semibold text-sage">{ord.order_code}</span>
+                    <span
+                      className={`border px-2.5 py-0.5 font-mono text-[10px] uppercase ${
+                        ord.status === "paid"
+                          ? "border-sage/50 text-sage"
+                          : ord.status === "failed"
+                            ? "border-red-500/40 text-red-300"
+                            : "border-cream/20 text-ash"
+                      }`}
+                    >
+                      {ord.status} · {ord.gateway_mode}
+                    </span>
+                  </div>
+                  <div>
+                    <p className="font-display text-base font-bold text-cream">
+                      {ord.customer_name}{" "}
+                      <span className="font-mono text-xs font-normal text-ash">
+                        ({ord.country_alpha2})
+                      </span>
+                    </p>
+                    <p className="mt-0.5 text-cream/80">{ord.package_name}</p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 border-y border-cream/10 py-3 font-mono">
+                    <div>
+                      <span className="block text-[10px] uppercase text-ash">INR Base</span>
+                      <span className="text-sage">
+                        ₹{Number(ord.base_amount_inr).toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] uppercase text-ash">
+                        Order Amount ({ord.transaction_currency})
+                      </span>
+                      <span className="text-cream">
+                        {ord.transaction_currency} {Number(ord.transaction_amount).toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px]">
+                    <div className="flex flex-wrap gap-3">
+                      <a
+                        href={`mailto:${ord.customer_email}`}
+                        className="break-all text-sage underline-offset-4 hover:underline"
+                      >
+                        {ord.customer_email}
+                      </a>
+                      {ord.customer_phone && (
+                        <a
+                          href={`tel:${ord.customer_phone.replace(/[^+\d]/g, "")}`}
+                          className="text-cream/85 underline-offset-4 hover:text-sage hover:underline"
+                        >
+                          {ord.customer_phone}
+                        </a>
+                      )}
+                    </div>
+                    {ord.latest_receipt_code && (
+                      <span className="text-earth-light">
+                        Receipt: {ord.latest_receipt_code}
+                      </span>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-12">
         <div className="space-y-3 lg:col-span-6">
           {inquiries.length === 0 ? (
             <div className="border border-dashed border-cream/15 p-8 text-center text-xs text-ash">
@@ -218,6 +358,7 @@ export default function AdminInquiriesPage() {
           )}
         </div>
       </div>
+      )}
     </div>
   );
 }

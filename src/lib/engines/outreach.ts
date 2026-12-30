@@ -223,6 +223,7 @@ export async function sendTransactionalEmail(
     to: string;
     subject: string;
     text: string;
+    replyTo?: string;
   }
 ): Promise<{
   sent: boolean;
@@ -233,6 +234,12 @@ export async function sendTransactionalEmail(
   const from = process.env.EMAIL_FROM?.trim() || "Valence Atelier <onboarding@resend.dev>";
   const resendKey = process.env.RESEND_API_KEY?.trim();
   const brevoKey = process.env.BREVO_API_KEY?.trim();
+  const smtpUser = process.env.SMTP_USER?.trim();
+  const smtpPass = process.env.SMTP_PASS?.trim();
+  const smtpHost =
+    process.env.SMTP_HOST?.trim() ||
+    (smtpUser?.toLowerCase().endsWith("@gmail.com") ? "smtp.gmail.com" : "");
+  const smtpPort = Number(process.env.SMTP_PORT || 465);
 
   if (resendKey) {
     const started = Date.now();
@@ -248,6 +255,7 @@ export async function sendTransactionalEmail(
           to: [params.to],
           subject: params.subject,
           text: params.text,
+          ...(params.replyTo ? { reply_to: params.replyTo } : {}),
         }),
       });
       const latency = Date.now() - started;
@@ -302,6 +310,7 @@ export async function sendTransactionalEmail(
           to: [{ email: params.to }],
           subject: params.subject,
           textContent: params.text,
+          ...(params.replyTo ? { replyTo: { email: params.replyTo } } : {}),
         }),
       });
       const latency = Date.now() - started;
@@ -339,10 +348,58 @@ export async function sendTransactionalEmail(
     }
   }
 
+  if (smtpUser && smtpPass && smtpHost) {
+    const started = Date.now();
+    try {
+      const nodemailer = (await import("nodemailer")).default;
+      const transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port: smtpPort,
+        secure: smtpPort === 465,
+        auth: {
+          user: smtpUser,
+          pass: smtpPass,
+        },
+      });
+      const smtpFrom = process.env.EMAIL_FROM?.trim() || `Valence Atelier <${smtpUser}>`;
+      const info = await transporter.sendMail({
+        from: smtpFrom,
+        to: params.to,
+        subject: params.subject,
+        text: params.text,
+        ...(params.replyTo ? { replyTo: params.replyTo } : {}),
+      });
+      const latency = Date.now() - started;
+      await logApiCall(db, {
+        provider: "smtp",
+        operation: "sendEmail",
+        status: "success",
+        statusCode: 250,
+        latencyMs: latency,
+        message: `Sent message ${info.messageId || ""} to ${params.to}`,
+      });
+      return { sent: true, provider: "smtp", messageId: info.messageId || "" };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "SMTP delivery failed";
+      await logApiCall(db, {
+        provider: "smtp",
+        operation: "sendEmail",
+        status: "error",
+        latencyMs: Date.now() - started,
+        message: msg,
+      });
+      return {
+        sent: false,
+        provider: "smtp",
+        error: msg,
+      };
+    }
+  }
+
   return {
     sent: false,
     provider: "none",
     error:
-      "No email provider API key configured. Add RESEND_API_KEY or BREVO_API_KEY in .env.local to dispatch live emails.",
+      "No email provider API key configured. Add SMTP_USER/SMTP_PASS (e.g. Gmail App Password), RESEND_API_KEY, or BREVO_API_KEY in .env.local to dispatch live emails.",
   };
 }
